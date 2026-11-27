@@ -1,0 +1,14 @@
+# Ambiente virtual
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Base de dados pessoal
+data/notes.db
+
+# Ficheiros temporários
+*.tmp
+
+*.geany
