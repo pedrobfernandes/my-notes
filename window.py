@@ -319,7 +319,7 @@ def on_save_edit_clicked(
     button, title_entry, content_buffer,
     note, row, notes, notes_list,
     note_title_label, content_label,
-    edit_note_window
+    edit_note_window, search_entry
 ):
     title = title_entry.get_text().strip()
     
@@ -348,7 +348,8 @@ def on_save_edit_clicked(
     
     update_note_content(content_label, note["content"])
     
-    refresh_notes_list(notes, notes_list)
+    # ~ refresh_notes_list(notes, notes_list)
+    search_entry.set_text("")
     edit_note_window.close()
 
 
@@ -385,7 +386,7 @@ def on_save_note_clicked(
 
 def on_edit_note_clicked(
     button, notes_list, notes,
-    note_title_label, content_label
+    note_title_label, content_label, search_entry
 ):
     row = notes_list.get_selected_row()
     
@@ -427,15 +428,25 @@ def on_edit_note_clicked(
             
             save_button = Gtk.Button(label="Guardar alterações")
             
+            buttons_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+
+            buttons_box.set_spacing(8)
+            buttons_box.set_halign(Gtk.Align.END)
+            
+            cancel_button = Gtk.Button(label="Cancelar")
+            cancel_button.connect("clicked", lambda button: edit_note_window.close())
+            
             save_button.connect(
                 "clicked", on_save_edit_clicked,
                 title_entry, content_buffer,
                 note, row, notes, notes_list,
                 note_title_label, content_label,
-                edit_note_window
+                edit_note_window, search_entry
             )
             
-            edit_note_box.append(save_button)
+            buttons_box.append(cancel_button)
+            buttons_box.append(save_button)
+            edit_note_box.append(buttons_box)
             
             edit_note_window.present()
 
@@ -463,6 +474,14 @@ def on_new_note_clicked(button, notes, notes_list):
     
     save_button = Gtk.Button(label="Guardar")
     
+    buttons_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+    
+    buttons_box.set_spacing(8)
+    buttons_box.set_halign(Gtk.Align.END)
+    
+    cancel_button = Gtk.Button(label="Cancelar")
+    cancel_button.connect("clicked", lambda button: new_note_window.close())
+    
     content_textview = Gtk.TextView()
     content_textview.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
     
@@ -479,7 +498,10 @@ def on_new_note_clicked(button, notes, notes_list):
 
     new_note_box.append(title_entry)
     new_note_box.append(content_scrolled)
-    new_note_box.append(save_button)
+    buttons_box.append(save_button)
+    buttons_box.append(cancel_button)
+    
+    new_note_box.append(buttons_box)
     
     new_note_window.present()
 
@@ -676,7 +698,7 @@ def on_activate(app):
     edit_note_button.connect(
         "clicked", on_edit_note_clicked,
         notes_list, notes, note_title_label,
-        content_view
+        content_view, search_entry
     )
     new_note_button.connect(
         "clicked", on_new_note_clicked,
