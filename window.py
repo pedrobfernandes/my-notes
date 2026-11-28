@@ -269,7 +269,7 @@ def on_delete_note_clicked(
     alert.set_default_button(1)
     
     alert.choose(
-        button.get_root(),
+        notes_list.get_root(),
         None,
         on_delete_confirmation,
         (
@@ -523,10 +523,44 @@ def on_edit_note_clicked(
                 close_state
             )
             
+            shortcut_controller = Gtk.ShortcutController()
+            
+            save_shortcut = Gtk.Shortcut.new(
+                Gtk.ShortcutTrigger.parse_string("<Control>s"),
+                Gtk.CallbackAction.new(
+                    lambda widget, args: (
+                        on_save_edit_clicked(
+                            None, title_entry,
+                            content_buffer, note,
+                            row, notes, notes_list,
+                            note_title_label,
+                            content_label,
+                            edit_note_window,
+                            search_entry, close_state
+                        ),
+                        True
+                    )[1]
+                )
+            )
+            
+            cancel_shortcut = Gtk.Shortcut.new(
+                Gtk.ShortcutTrigger.parse_string("Escape"),
+                Gtk.CallbackAction.new(
+                    lambda widget, args: (
+                        edit_note_window.close(),
+                        True
+                    )[1]
+                )
+            )
+            
+            shortcut_controller.add_shortcut(save_shortcut)
+            shortcut_controller.add_shortcut(cancel_shortcut)
+            
             buttons_box.append(cancel_button)
             buttons_box.append(save_button)
             edit_note_box.append(buttons_box)
             
+            edit_note_window.add_controller(shortcut_controller)
             edit_note_window.present()
 
 
@@ -574,6 +608,39 @@ def on_new_note_clicked(button, notes, notes_list):
         title_entry, content_buffer,
         notes, notes_list, new_note_window
     )
+    
+    shortcut_controller = Gtk.ShortcutController()
+
+    save_shortcut = Gtk.Shortcut.new(
+        Gtk.ShortcutTrigger.parse_string("<Control>s"),
+        Gtk.CallbackAction.new(
+            lambda widget, args: (
+                on_save_note_clicked(
+                    None,
+                    title_entry,
+                    content_buffer,
+                    notes,
+                    notes_list,
+                    new_note_window
+                ),
+                True
+            )[1]
+        )
+    )
+    
+    cancel_shortcut = Gtk.Shortcut.new(
+        Gtk.ShortcutTrigger.parse_string("Escape"),
+        Gtk.CallbackAction.new(
+            lambda widget, args: (
+                new_note_window.close(),
+                True
+            )[1]
+        )
+    )
+
+    shortcut_controller.add_shortcut(save_shortcut)
+    shortcut_controller.add_shortcut(cancel_shortcut)
+
 
     new_note_box.append(title_entry)
     new_note_box.append(content_scrolled)
@@ -582,6 +649,7 @@ def on_new_note_clicked(button, notes, notes_list):
     
     new_note_box.append(buttons_box)
     
+    new_note_window.add_controller(shortcut_controller)
     new_note_window.present()
 
 
@@ -817,6 +885,61 @@ def on_activate(app):
     main_box.append(body_box)
     window.set_child(main_box)
     
+    shortcut_controller = Gtk.ShortcutController()
+    shortcut_controller.set_scope(Gtk.ShortcutScope.GLOBAL)
     
+    new_note_shortcut = Gtk.Shortcut.new(
+        Gtk.ShortcutTrigger.parse_string("<Control>n"),
+        Gtk.CallbackAction.new(
+            lambda widget, args: (
+                on_new_note_clicked(None, notes, notes_list),
+                True
+            )[1]
+        )
+    )
+    
+    edit_shortcut =  Gtk.Shortcut.new(
+        Gtk.ShortcutTrigger.parse_string("<Control>e"),
+        Gtk.CallbackAction.new(
+            lambda widget, args: (
+                on_edit_note_clicked(
+                    None, notes_list,
+                    notes, note_title_label,
+                    content_view, search_entry
+                ),
+                True
+            )[1]
+        )
+    )
+    
+    delete_shortcut = Gtk.Shortcut.new(
+        Gtk.ShortcutTrigger.parse_string("Delete"),
+        Gtk.CallbackAction.new(
+            lambda widget, args: (
+                on_delete_note_clicked(
+                    None,
+                    notes_list,
+                    notes,
+                    note_title_label,
+                    content_view
+                ),
+                True
+            )[1]
+        )
+    )
 
+    
+    search_shortcut = Gtk.Shortcut.new(
+        Gtk.ShortcutTrigger.parse_string("<Control>f"),
+        Gtk.CallbackAction.new(
+            lambda widget, args: search_entry.grab_focus()
+        )
+    )
+    
+    shortcut_controller.add_shortcut(new_note_shortcut)
+    shortcut_controller.add_shortcut(edit_shortcut)
+    shortcut_controller.add_shortcut(delete_shortcut)
+    shortcut_controller.add_shortcut(search_shortcut)
+    window.add_controller(shortcut_controller)
+    
     window.present()
