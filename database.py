@@ -12,6 +12,8 @@ def connect_db():
     connection = sqlite3.connect(DB_PATH)
     connection.row_factory = sqlite3.Row
     
+    connection.execute("PRAGMA foreign_keys = ON")
+    
     return connection
 
 
@@ -26,6 +28,23 @@ def create_table():
             content TEXT NOT NULL DEFAULT '',
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL
+        )
+    """)
+    
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS tags (
+            id INTEGER PRIMARY KEY,
+            name TEXT NOT NULL UNIQUE COLLATE NOCASE
+        )
+    """)
+    
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS note_tags (
+            note_id INTEGER NOT NULL,
+            tag_id INTEGER NOT NULL,
+            PRIMARY KEY (note_id, tag_id),
+            FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE,
+            FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
         )
     """)
     
@@ -218,3 +237,108 @@ def search_notes(search_term):
         notes = search_notes_by_keywords(keywords)
     
     return notes, status
+
+
+def add_tag(name):
+    connection = connect_db()
+    cursor = connection.cursor()
+    
+    cursor.execute(
+        "INSERT OR IGNORE INTO tags (name) VALUES (?)",
+        (name,)
+    )
+    
+    cursor.execute(
+        "SELECT id FROM tags WHERE name = ?",
+        (name,)
+    )
+    
+    tag_id = cursor.fetchone()["id"]
+    
+    connection.commit()
+    connection.close()
+    
+    return tag_id
+
+
+def get_tags():
+    connection = connect_db()
+    cursor = connection.cursor()
+    
+    cursor.execute("""
+        SELECT id, name
+        FROM tags
+        ORDER BY name COLLATE NOCASE
+    """)
+    
+    tags = cursor.fetchall()
+    
+    connection.close()
+    return tags
+
+
+def delete_tag(tag_id):
+    connection = connect_db()
+    cursor = connection.cursor()
+    
+    cursor.execute(
+        "DELETE FROM tags WHERE id = ?",
+        (tag_id,)
+    )
+    
+    connection.commit()
+    connection.close()
+
+
+def add_tag_to_note(note_id, tag_id):
+    connection = connect_db()
+    cursor = connection.cursor()
+    
+    cursor.execute(
+        """
+        INSERT OR IGNORE INTO note_tags (note_id, tag_id)
+        VALUES (?, ?)
+        """,
+        (note_id, tag_id)
+    )
+    
+    connection.commit()
+    connection.close()
+
+
+def remove_tag_from_note(note_id, tag_id):
+    connection = connect_db()
+    cursor = connection.cursor()
+    
+    cursor.execute(
+        """
+        DELETE FROM note_tags
+        WHERE note_id = ? AND tag_id = ?
+        """,
+        (note_id, tag_id)
+    )
+    
+    connection.commit()
+    connection.close()
+
+
+def get_note_tags(note_id):
+    connection = connect_db()
+    cursor = connection.cursor()
+    
+    cursor.execute(
+        """
+        SELECT tags.id, tags.name
+        FROM tags
+        INNER JOIN note_tags
+            ON tags.id = note_tags.tag_id
+        WHERE note_tags.note_id = ?
+        ORDER BY tags.name COLLATE NOCASE
+        """,
+        (note_id,)
+    )
+    
+    tags = cursor.fetchall()
+    connection.close()
+    
+    return tags
