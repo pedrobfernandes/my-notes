@@ -245,7 +245,6 @@ def on_delete_confirmation(
             notes_list.select_row(new_row)
         else:
             note_title_label.set_text("")
-            # ~ content_label.set_text("")
             update_note_content(content_label, "")
 
 
@@ -315,11 +314,75 @@ def refresh_notes_list(notes, notes_list):
     populate_notes_list(notes, notes_list, note_results)
 
 
+def on_edit_discard_confirmation(dialog, result, close_data):
+    response = dialog.choose_finish(result)
+
+    edit_note_window, close_state = close_data
+
+    if response == 1:
+        close_state["allow_close"] = True
+        edit_note_window.close()
+
+
+def on_edit_window_close_request(
+    window, title_entry, content_buffer,
+    original_title, original_content,
+    close_state
+):
+    if close_state["allow_close"]:
+        return False
+    
+    current_title =  title_entry.get_text().strip()
+    
+    start_iter = content_buffer.get_start_iter()
+    end_iter = content_buffer.get_end_iter()
+    
+    current_content = content_buffer.get_text(
+        start_iter, end_iter, True
+    )
+    
+    has_changed = (
+        current_title != original_title
+        or current_content != original_content
+    )
+    
+    if not has_changed:
+        return False
+    
+    alert = Gtk.AlertDialog()
+    
+    alert.set_message("Descartar alterações?")
+    alert.set_detail(
+        "Existem alterações que ainda não foram guardadas. "
+        "Pretende descartá-las?"
+    )
+    
+    alert.set_buttons([
+        "Continuar a editar",
+        "Descartar alterações"
+    ])
+    
+    alert.set_cancel_button(0)
+    alert.set_default_button(0)
+    
+    alert.choose(
+        window,
+        None,
+        on_edit_discard_confirmation,
+        (window, close_state)
+    )
+    
+    return True
+        
+        
+
+
 def on_save_edit_clicked(
     button, title_entry, content_buffer,
     note, row, notes, notes_list,
     note_title_label, content_label,
-    edit_note_window, search_entry
+    edit_note_window, search_entry,
+    close_state
 ):
     title = title_entry.get_text().strip()
     
@@ -347,9 +410,9 @@ def on_save_edit_clicked(
     )
     
     update_note_content(content_label, note["content"])
-    
-    # ~ refresh_notes_list(notes, notes_list)
+
     search_entry.set_text("")
+    close_state["allow_close"] = True
     edit_note_window.close()
 
 
@@ -418,6 +481,11 @@ def on_edit_note_clicked(
             
             content_buffer = content_textview.get_buffer()
             content_buffer.set_text(note["content"])
+
+            original_title = note["title"]
+            original_content = note["content"]
+            
+            close_state = {"allow_close": False}
             
             content_scrolled = Gtk.ScrolledWindow()
             content_scrolled.set_child(content_textview)
@@ -436,12 +504,23 @@ def on_edit_note_clicked(
             cancel_button = Gtk.Button(label="Cancelar")
             cancel_button.connect("clicked", lambda button: edit_note_window.close())
             
+            edit_note_window.connect(
+                "close-request",
+                on_edit_window_close_request,
+                title_entry,
+                content_buffer,
+                original_title,
+                original_content,
+                close_state
+            )
+            
             save_button.connect(
                 "clicked", on_save_edit_clicked,
                 title_entry, content_buffer,
                 note, row, notes, notes_list,
                 note_title_label, content_label,
-                edit_note_window, search_entry
+                edit_note_window, search_entry,
+                close_state
             )
             
             buttons_box.append(cancel_button)
