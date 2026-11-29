@@ -21,6 +21,7 @@ from notes import (
     get_notes,
     get_tags,
     remove_tag_from_note,
+    delete_tag,
     search_notes,
     update_note,
 )
@@ -31,6 +32,126 @@ PDF_CSS_PATH = BASE_DIR / "pdf.css"
 
 pdf_load_handler_id = None
 pdf_print_operation = None
+
+
+def on_delete_tag_confirmation(alert, result, user_data):
+    try:
+        response = alert.choose_finish(result)
+    except GLib.Error:
+        return
+    
+    if response == 1:
+        (
+            tag, tags_list, tag_box,
+            tags_label, notes_list, notes
+        
+        ) = user_data
+                
+        delete_tag(tag["id"])
+        tags_list.remove(tag_box.get_parent())
+        
+        row = notes_list.get_selected_row()
+        
+        if row is not None:
+            index = row.get_index()
+            note_id = notes[index]["id"]
+            
+            note_tags = get_note_tags(note_id)
+            
+            if note_tags:
+                tags_text = "  ".join(
+                    f"#{tag['name']}" for tag in note_tags
+                )
+                
+                tags_label.set_text(tags_text)
+                tags_label.set_visible(True)
+            else:
+                tags_label.set_visible(False)
+                
+            
+        
+        
+
+
+def on_delete_tag_clicked(
+    button, tag, tags_list, tag_box, tags_label, notes_list, notes
+):
+    alert = Gtk.AlertDialog()
+    
+    alert.set_message("Eliminar tag?")
+    alert.set_detail(
+        f"A tag #{tag['name']} será removida de todas as notas associadas."
+    )
+    
+    alert.set_buttons(["Cancelar", "Eliminar"])
+    alert.set_cancel_button(0)
+    alert.set_default_button(1)
+    
+    alert.choose(
+        button.get_root(),
+        None,
+        on_delete_tag_confirmation,
+        (tag, tags_list, tag_box, tags_label, notes_list, notes)
+    )
+
+
+def on_manage_tags_clicked(button, tags_label, notes_list, notes):
+    manage_tags_window = Gtk.Window()
+    manage_tags_window.set_title("Gerir tags")
+    manage_tags_window.set_default_size(400, 300)
+    
+    manage_tags_box = Gtk.Box(
+        orientation=Gtk.Orientation.VERTICAL
+    )
+    
+    manage_tags_box.set_spacing(10)
+    manage_tags_box.set_margin_start(12)
+    manage_tags_box.set_margin_end(12)
+    manage_tags_box.set_margin_top(12)
+    manage_tags_box.set_margin_bottom(12)
+    
+    tags_list = Gtk.ListBox()
+    tags_list.set_selection_mode(Gtk.SelectionMode.NONE)
+
+    tags_scrolled = Gtk.ScrolledWindow()
+    tags_scrolled.set_child(tags_list)
+    tags_scrolled.set_vexpand(True)
+    
+    for tag in get_tags():
+        tag_box = Gtk.Box(
+            orientation=Gtk.Orientation.HORIZONTAL
+        )
+        
+        tag_box.set_spacing(10)
+        
+        
+        tag_label = Gtk.Label(label=tag["name"])
+        tag_label.set_xalign(0)
+        tag_label.set_hexpand(True)
+        
+        delete_button = Gtk.Button(label="Eliminar")
+        
+        delete_button.connect(
+            "clicked",
+            on_delete_tag_clicked,
+            tag,
+            tags_list,
+            tag_box,
+            tags_label,
+            notes_list,
+            notes
+        )
+        
+        tag_box.append(tag_label)
+        tag_box.append(delete_button)
+        
+        tags_list.append(tag_box)
+
+    manage_tags_box.append(tags_scrolled)
+    
+    manage_tags_window.set_child(manage_tags_box)
+    
+    manage_tags_window.present()
 
 
 def on_add_tag_clicked(button, new_tag_entry, tags_box, selected_tags):
@@ -421,7 +542,7 @@ def on_edit_window_close_request(
 def on_save_edit_clicked(
     button, title_entry, content_buffer,
     note, row, notes, notes_list,
-    note_title_label, content_label,
+    note_title_label, tags_label, content_label,
     edit_note_window, search_entry,
     close_state, selected_tags
 ):
@@ -463,7 +584,18 @@ def on_save_edit_clicked(
                 remove_tag_from_note(note["id"], tag_id)
                 
                 
-            
+    updated_tags = get_note_tags(note["id"])
+    
+    if updated_tags:
+        tags_text = "  ".join(
+            f"#{tag['name']}" for tag in updated_tags
+        )
+        
+        tags_label.set_text(tags_text)
+        tags_label.set_visible(True)
+    else:
+        tags_label.set_visible(False)
+        
 
     safe_title = GLib.markup_escape_text(title)
     note_title_label.set_markup(
@@ -515,7 +647,7 @@ def on_save_note_clicked(
 
 def on_edit_note_clicked(
     button, notes_list, notes,
-    note_title_label, content_label, search_entry
+    note_title_label, content_label, search_entry, tags_label
 ):
     row = notes_list.get_selected_row()
 
@@ -637,7 +769,7 @@ def on_edit_note_clicked(
                 "clicked", on_save_edit_clicked,
                 title_entry, content_buffer,
                 note, row, notes, notes_list,
-                note_title_label, content_label,
+                note_title_label, tags_label, content_label,
                 edit_note_window, search_entry,
                 close_state, selected_tags
             )
@@ -653,6 +785,7 @@ def on_edit_note_clicked(
                             content_buffer, note,
                             row, notes, notes_list,
                             note_title_label,
+                            tags_label,
                             content_label,
                             edit_note_window,
                             search_entry, close_state,
@@ -894,6 +1027,7 @@ def on_activate(app):
     title_label = Gtk.Label(label="My Notes")
 
     new_note_button = Gtk.Button(label="Nova nota")
+    manage_tags_button = Gtk.Button(label="Gerir tags")
     edit_note_button = Gtk.Button(label="Editar")
     delete_note_button = Gtk.Button(label="Eliminar")
 
@@ -922,6 +1056,7 @@ def on_activate(app):
 
     header_box.append(title_label)
     header_box.append(search_box)
+    header_box.append(manage_tags_button)
     header_box.append(new_note_button)
     header_box.append(edit_note_button)
     header_box.append(delete_note_button)
@@ -1030,7 +1165,7 @@ def on_activate(app):
     edit_note_button.connect(
         "clicked", on_edit_note_clicked,
         notes_list, notes, note_title_label,
-        content_view, search_entry
+        content_view, search_entry, tags_label
     )
     new_note_button.connect(
         "clicked", on_new_note_clicked,
@@ -1040,6 +1175,15 @@ def on_activate(app):
         "clicked", on_delete_note_clicked,
         notes_list, notes, note_title_label,
         content_view
+    )
+    
+    
+    manage_tags_button.connect(
+        "clicked",
+        on_manage_tags_clicked,
+        tags_label,
+        notes_list,
+        notes
     )
 
     export_pdf_button.connect(
@@ -1090,7 +1234,8 @@ def on_activate(app):
                 on_edit_note_clicked(
                     None, notes_list,
                     notes, note_title_label,
-                    content_view, search_entry
+                    content_view, search_entry,
+                    tags_label
                 ),
                 True
             )[1]
