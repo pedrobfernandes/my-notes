@@ -1,0 +1,245 @@
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("WebKit", "6.0")
+
+from gi.repository import Gtk, WebKit
+
+
+def create_header():
+    header_box = Gtk.Box(
+        orientation=Gtk.Orientation.HORIZONTAL,
+        spacing=10, margin_start=10,
+        margin_end=10, margin_top=10,
+        margin_bottom=10
+    )
+    
+    title_label = Gtk.Label(label="My Notes")
+    
+    new_note_button = Gtk.Button(label="Nova Nota")
+    manage_tags_button = Gtk.Button(label="Gerir tags")
+    edit_note_button = Gtk.Button(label="Editar")
+    delete_note_button = Gtk.Button(label="Eliminar")
+    
+    search_box = Gtk.Box(
+        orientation=Gtk.Orientation.VERTICAL,
+        spacing=12, margin_top=6, margin_bottom=6
+    )
+    
+    search_entry = Gtk.SearchEntry(
+        placeholder_text="Pesquisar notas...",
+        width_chars=30, max_width_chars=100,
+        halign=Gtk.Align.CENTER, hexpand=True
+    )
+    
+    search_help_label = Gtk.Label(
+        label="Pesquise pelo título ou por palavras-chave "
+        "(ex. : #Linux #Flatpak)."
+    )
+    
+    search_box.append(search_entry)
+    search_box.append(search_help_label)
+    
+    header_box.append(title_label)
+    header_box.append(search_box)
+    header_box.append(manage_tags_button)
+    header_box.append(new_note_button)
+    header_box.append(edit_note_button)
+    header_box.append(delete_note_button)
+    
+    return {
+        "header_box": header_box,
+        "search_entry": search_entry,
+        "manage_tags_button": manage_tags_button,
+        "new_note_button": new_note_button,
+        "edit_note_button": edit_note_button,
+        "delete_note_button": delete_note_button,
+    }
+
+
+def create_notes_panel():
+    notes_box = Gtk.Box(
+        orientation=Gtk.Orientation.VERTICAL,
+        spacing=10,
+        margin_start=12, margin_end=12,
+        margin_top=12, margin_bottom=12
+    )
+    
+    notes_frame = Gtk.Frame(child=notes_box)
+    notes_frame.set_size_request(240, -1)
+    
+    notes_label = Gtk.Label(
+        label="Lista de notas",
+        margin_bottom=12,
+        xalign=0
+    )
+    
+    notes_box.append(notes_label)
+    
+    notes_list = Gtk.ListBox()
+    notes_box.append(notes_list)
+    
+    return {
+        "notes_frame": notes_frame,
+        "notes_list": notes_list
+    }
+
+
+def create_content_panel(on_copy_code, on_decide_policy):
+    content_box = Gtk.Box(
+        orientation=Gtk.Orientation.VERTICAL,
+        margin_start=10, margin_end=10,
+        margin_top=10, margin_bottom=10
+    )
+    
+    content_frame = Gtk.Frame(child=content_box, hexpand=True)
+    
+    note_title_label = Gtk.Label(xalign=0, margin_bottom=12)
+    note_title_label.set_markup(
+        "<span size='large' weight='bold'>Título da nota</span>"
+    )
+    
+    content_manager = WebKit.UserContentManager()
+    content_manager.register_script_message_handler("copy_code")
+    content_manager.connect(
+        "script-message-received::copy_code",
+        on_copy_code
+    )
+    
+    content_view = WebKit.WebView(
+        user_content_manager=content_manager,
+        hexpand=True, vexpand=True
+    )
+    
+    content_view.connect("decide-policy", on_decide_policy)
+    content_view.load_html("<p>Conteúdo da nota</p>", None)
+    
+    note_header_box = Gtk.Box(
+        orientation=Gtk.Orientation.HORIZONTAL,
+        spacing=10, hexpand=True
+    )
+    
+    export_pdf_button = Gtk.Button(
+        label="Exportar PDF",
+        margin_bottom=10
+    )
+    
+    note_header_box.append(note_title_label)
+    note_header_box.append(export_pdf_button)
+    
+    tags_label = Gtk.Label(
+        xalign=0,
+        halign=Gtk.Align.START,
+        visible=False
+    )
+    
+    content_box.append(note_header_box)
+    content_box.append(tags_label)
+    content_box.append(content_view)
+    
+    return {
+        "content_frame": content_frame,
+        "note_title_label": note_title_label,
+        "tags_label": tags_label,
+        "content_view": content_view,
+        "export_pdf_button": export_pdf_button
+    }
+
+
+def create_note_window(title):
+    window = Gtk.Window(title=title)
+    window.set_default_size(700, 400)
+    
+    box = Gtk.Box(
+        orientation=Gtk.Orientation.VERTICAL,
+        spacing=10, margin_start=12, margin_end=12,
+        margin_top=12, margin_bottom=12
+    )
+    
+    window.set_child(box)
+    
+    return {
+        "window": window,
+        "box": box
+    }
+
+
+def create_note_content():
+    content_textview = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR)
+    content_scrolled = Gtk.ScrolledWindow(child=content_textview, vexpand=True)
+    content_buffer = content_textview.get_buffer()
+    
+    return {
+        "content_scrolled": content_scrolled,
+        "content_buffer": content_buffer
+    }
+
+
+def create_new_note_buttons(window, save_label="Guardar"):
+    buttons_box = Gtk.Box(
+        orientation=Gtk.Orientation.HORIZONTAL,
+        spacing=8, halign=Gtk.Align.END
+    )
+    
+    save_button = Gtk.Button(label=save_label)
+    
+    cancel_button = Gtk.Button(label="Cancelar")
+    cancel_button.connect(
+        "clicked",
+        lambda button: window.close()
+    )
+    
+    buttons_box.append(save_button)
+    buttons_box.append(cancel_button)
+    
+    return {
+        "buttons_box": buttons_box,
+        "save_button": save_button
+        
+    }
+
+
+def create_note_tags(on_add_tag_clicked, get_tags, selected_tag_ids=None):
+    tags_box = Gtk.Box(
+        orientation=Gtk.Orientation.HORIZONTAL,
+        spacing=8, halign=Gtk.Align.START
+    )
+    
+    new_tag_entry = Gtk.Entry(placeholder_text="Nova tag...")
+    add_tag_button = Gtk.Button(label="Adicionar tag")
+    
+    new_tag_box = Gtk.Box(
+        orientation=Gtk.Orientation.HORIZONTAL,
+        spacing=8
+    )
+    
+    new_tag_box.append(new_tag_entry)
+    new_tag_box.append(add_tag_button)
+    
+    selected_tags = []
+    
+    for tag in get_tags():
+        tag_check = Gtk.CheckButton(label=tag["name"])
+        
+        if selected_tag_ids is not None:
+            if tag["id"] in selected_tag_ids:
+                tag_check.set_active(True)
+                
+        tags_box.append(tag_check)
+        
+        selected_tags.append({
+            "id": tag["id"],
+            "check": tag_check
+        })
+    
+    add_tag_button.connect(
+        "clicked", on_add_tag_clicked,
+        new_tag_entry, tags_box,
+        selected_tags
+    )
+    
+    return {
+        "tags_box": tags_box,
+        "new_tag_box": new_tag_box,
+        "selected_tags": selected_tags
+    }

@@ -1,0 +1,428 @@
+import gi
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gtk, GLib
+
+from ui_components import (
+    create_note_window,
+    create_note_tags,
+    create_note_content,
+    create_new_note_buttons,
+)
+
+from notes import (
+    get_tags,
+    add_note,
+    add_tag_to_note,
+    get_note,
+    get_note_tags,
+    update_note,
+    remove_tag_from_note
+)
+
+from tag_management import on_add_tag_clicked
+from note_list import refresh_notes_list
+from markdown_view import update_note_content
+
+
+def on_edit_discard_confirmation(dialog, result, close_data):
+    response = dialog.choose_finish(result)
+
+    edit_note_window, close_state = close_data
+
+    if response == 1:
+        close_state["allow_close"] = True
+        edit_note_window.close()
+
+
+def on_edit_window_close_request(
+    window, title_entry, content_buffer,
+    original_title, original_content,
+    close_state, selected_tags, selected_note_tags
+):
+    if close_state["allow_close"]:
+        return False
+
+    current_title = title_entry.get_text().strip()
+
+    start_iter = content_buffer.get_start_iter()
+    end_iter = content_buffer.get_end_iter()
+
+    current_content = content_buffer.get_text(
+        start_iter, end_iter, True
+    )
+    
+    current_tag_ids = []
+    
+    for tag in selected_tags:
+        if tag["check"].get_active():
+            current_tag_ids.append(tag["id"])
+    
+    tags_changed = set(current_tag_ids) != set(selected_note_tags)
+            
+
+    has_changed = (
+        current_title != original_title
+        or current_content != original_content
+        or tags_changed
+    )
+
+    if not has_changed:
+        return False
+
+    alert = Gtk.AlertDialog()
+
+    alert.set_message("Descartar alterações?")
+    alert.set_detail(
+        "Existem alterações que ainda não foram guardadas. "
+        "Pretende descartá-las?"
+    )
+
+    alert.set_buttons([
+        "Continuar a editar",
+        "Descartar alterações"
+    ])
+
+    alert.set_cancel_button(0)
+    alert.set_default_button(0)
+
+    alert.choose(
+        window,
+        None,
+        on_edit_discard_confirmation,
+        (window, close_state)
+    )
+
+    return True
+
+
+def setup_edit_note_shortcuts(
+    window, title_entry, content_buffer,
+    note, note_title_label, tags_label, content_label,
+    search_entry, close_state, selected_tags
+):
+    shortcut_controller = Gtk.ShortcutController()
+
+    save_shortcut = Gtk.Shortcut.new(
+        Gtk.ShortcutTrigger.parse_string("<Control>s"),
+        Gtk.CallbackAction.new(
+            lambda widget, args: (
+                on_save_edit_clicked(
+                    None,
+                    title_entry,
+                    content_buffer,
+                    note,
+                    note_title_label,
+                    tags_label,
+                    content_label,
+                    window,
+                    search_entry,
+                    close_state,
+                    selected_tags
+                ),
+                True
+            )[1]
+        )
+    )
+
+    cancel_shortcut = Gtk.Shortcut.new(
+        Gtk.ShortcutTrigger.parse_string("Escape"),
+        Gtk.CallbackAction.new(
+            lambda widget, args: (
+                window.close(),
+                True
+            )[1]
+        )
+    )
+
+    shortcut_controller.add_shortcut(save_shortcut)
+    shortcut_controller.add_shortcut(cancel_shortcut)
+
+    window.add_controller(shortcut_controller)
+
+
+def on_save_note_clicked(
+    button, title_entry,
+    content_buffer,
+    notes,notes_list,
+    new_note_window,
+    selected_tags
+):
+    title = title_entry.get_text().strip()
+
+    if not title:
+        alert = Gtk.AlertDialog()
+
+        alert.set_message("Título obrigatório")
+        alert.set_detail("Tem que indicar um título para a nota")
+
+        alert.set_buttons(["OK"])
+        alert.show(new_note_window)
+
+        return
+
+    start_iter = content_buffer.get_start_iter()
+    end_iter = content_buffer.get_end_iter()
+
+    content = content_buffer.get_text(start_iter, end_iter, True)
+
+    note = add_note(title, content)
+
+    if note is not None:
+        for tag in selected_tags:
+            if tag["check"].get_active():
+                add_tag_to_note(note["id"], tag["id"])
+                
+        refresh_notes_list(notes, notes_list)
+        new_note_window.close()
+
+
+def setup_new_note_shortcuts(
+    window, title_entry, content_buffer,
+    notes, notes_list, selected_tags
+):
+    shortcut_controller = Gtk.ShortcutController()
+    
+    save_shortcut = Gtk.Shortcut.new(
+        Gtk.ShortcutTrigger.parse_string("<Control>s"),
+        Gtk.CallbackAction.new(
+            lambda widget, args: (
+                on_save_note_clicked(
+                    None, title_entry,
+                    content_buffer, notes,
+                    notes_list, window,
+                    selected_tags
+                ),
+                True
+            )[1]
+        )
+    )
+    
+    cancel_shortcut = Gtk.Shortcut.new(
+        Gtk.ShortcutTrigger.parse_string("Escape"),
+        Gtk.CallbackAction.new(
+            lambda widget, args: (
+                window.close(),
+                True
+            )[1]
+        )
+    )
+    
+    shortcut_controller.add_shortcut(save_shortcut)
+    shortcut_controller.add_shortcut(cancel_shortcut)
+    
+    window.add_controller(shortcut_controller)
+
+
+def on_save_edit_clicked(
+    button, title_entry, content_buffer,
+    note, note_title_label, tags_label, content_label,
+    edit_note_window, search_entry,
+    close_state, selected_tags
+):
+    title = title_entry.get_text().strip()
+
+    if not title:
+        alert = Gtk.AlertDialog()
+
+        alert.set_message("Título obrigatório")
+        alert.set_detail("Tem que indicar o título para a nota.")
+
+        alert.set_buttons(["OK"])
+        alert.show(edit_note_window)
+
+        return
+
+    start_iter = content_buffer.get_start_iter()
+    end_iter = content_buffer.get_end_iter()
+
+    content = content_buffer.get_text(start_iter, end_iter, True)
+
+    update_note(note, title, content)
+    
+    current_tags = get_note_tags(note["id"])
+    
+    current_tag_ids = [
+        tag["id"] for tag in current_tags
+    ]
+    
+    for tag in selected_tags:
+        tag_id = tag["id"]
+        
+        if tag["check"].get_active():
+            if tag_id not in current_tag_ids:
+                add_tag_to_note(note["id"], tag_id)
+        
+        else:
+            if tag_id in current_tag_ids:
+                remove_tag_from_note(note["id"], tag_id)
+                
+                
+    updated_tags = get_note_tags(note["id"])
+    
+    if updated_tags:
+        tags_text = "  ".join(
+            f"#{tag['name']}" for tag in updated_tags
+        )
+        
+        tags_label.set_text(tags_text)
+        tags_label.set_visible(True)
+    else:
+        tags_label.set_visible(False)
+        
+
+    safe_title = GLib.markup_escape_text(title)
+    note_title_label.set_markup(
+        f"<span size='large' weight='bold'>{safe_title}</span>"
+    )
+
+    update_note_content(content_label, note["content"])
+
+    search_entry.set_text("")
+    close_state["allow_close"] = True
+    edit_note_window.close()
+
+
+def on_edit_note_clicked(
+    button, notes_list, notes,
+    note_title_label, content_label, search_entry, tags_label
+):
+    row = notes_list.get_selected_row()
+
+    if row is not None:
+        index = row.get_index()
+        note_id = notes[index]["id"]
+        note = get_note(note_id)
+
+        if note is not None:
+            note_window = create_note_window("Editar nota")
+
+            edit_note_window = note_window["window"]
+            edit_note_box = note_window["box"]
+
+            title_entry = Gtk.Entry(text=note["title"])
+            
+            selected_note_tags = [
+                tag["id"] for tag in get_note_tags(note_id)
+            ]
+            
+            tags = create_note_tags(
+                on_add_tag_clicked,
+                get_tags,
+                selected_note_tags
+            )
+            
+            tags_box = tags["tags_box"]
+            new_tag_box = tags["new_tag_box"]
+            selected_tags = tags["selected_tags"]
+            
+            
+            content = create_note_content()
+
+            content_scrolled = content["content_scrolled"]
+            content_buffer = content["content_buffer"]
+
+            content_buffer.set_text(note["content"])
+
+            original_title = note["title"]
+            original_content = note["content"]
+
+            close_state = {"allow_close": False}
+
+            edit_note_box.append(title_entry)
+            edit_note_box.append(tags_box)
+            edit_note_box.append(new_tag_box)
+            edit_note_box.append(content_scrolled)
+
+           
+            buttons = create_new_note_buttons(
+                edit_note_window,
+                "Guardar alterações"
+            )
+
+            buttons_box = buttons["buttons_box"]
+            save_button = buttons["save_button"]
+
+            edit_note_window.connect(
+                "close-request",
+                on_edit_window_close_request,
+                title_entry,
+                content_buffer,
+                original_title,
+                original_content,
+                close_state,
+                selected_tags,
+                selected_note_tags
+            )
+
+            save_button.connect(
+                "clicked", on_save_edit_clicked,
+                title_entry, content_buffer,
+                note, note_title_label, tags_label,
+                content_label, edit_note_window,
+                search_entry, close_state, selected_tags
+            )
+            
+            setup_edit_note_shortcuts(
+                edit_note_window,
+                title_entry,
+                content_buffer,
+                note,
+                note_title_label,
+                tags_label,
+                content_label,
+                search_entry,
+                close_state,
+                selected_tags
+            )
+
+            edit_note_box.append(buttons_box)
+            edit_note_window.present()
+
+def on_new_note_clicked(button, notes, notes_list):
+    note_window = create_note_window("Nova nota")
+
+    new_note_window = note_window["window"]
+    new_note_box = note_window["box"]
+
+    title_entry = Gtk.Entry()
+    title_entry.set_placeholder_text("Título da nota...")
+    
+    tags = create_note_tags(on_add_tag_clicked, get_tags)
+    
+    tags_box = tags["tags_box"]
+    new_tag_box = tags["new_tag_box"]
+    selected_tags = tags["selected_tags"]
+
+    content = create_note_content()
+    content_scrolled = content["content_scrolled"]
+    content_buffer = content["content_buffer"]
+    
+    buttons = create_new_note_buttons(new_note_window)
+    
+    buttons_box = buttons["buttons_box"]
+    save_button = buttons["save_button"]
+
+    save_button.connect(
+        "clicked", on_save_note_clicked,
+        title_entry, content_buffer,
+        notes, notes_list, new_note_window,
+        selected_tags
+    )
+    
+    setup_new_note_shortcuts(
+        new_note_window,
+        title_entry,
+        content_buffer,
+        notes,
+        notes_list,
+        selected_tags
+    )
+
+
+    new_note_box.append(title_entry)
+    new_note_box.append(tags_box)
+    new_note_box.append(new_tag_box)
+    new_note_box.append(content_scrolled)
+    new_note_box.append(buttons_box)
+
+    new_note_window.present()
