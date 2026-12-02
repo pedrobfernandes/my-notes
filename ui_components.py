@@ -21,6 +21,43 @@ def create_header():
     edit_note_button = Gtk.Button(label="Editar")
     delete_note_button = Gtk.Button(label="Eliminar")
     
+    filter_button = Gtk.MenuButton()
+    filter_popover = Gtk.Popover()
+    filter_button.set_popover(filter_popover)
+    
+    popover_box = Gtk.Box(
+        orientation=Gtk.Orientation.VERTICAL,
+        spacing=8
+    )
+    
+    filter_popover.set_child(popover_box)
+    
+    filter_title_label = Gtk.Label(
+        label="Filtrar por tags",
+        xalign=0
+    )
+    
+    tags_filter_box = Gtk.Box(
+        orientation=Gtk.Orientation.VERTICAL,
+        spacing=6
+    )
+    
+    popover_box.append(filter_title_label)
+    popover_box.append(tags_filter_box)
+    
+    filter_box = Gtk.Box(
+        orientation=Gtk.Orientation.HORIZONTAL,
+        spacing=6
+    )
+    
+    filter_icon = Gtk.Image.new_from_icon_name("tag")
+    filter_label = Gtk.Label(label="Filtrar")
+    
+    filter_box.append(filter_icon)
+    filter_box.append(filter_label)
+    
+    filter_button.set_child(filter_box)
+    
     search_box = Gtk.Box(
         orientation=Gtk.Orientation.VERTICAL,
         spacing=12, margin_top=6, margin_bottom=6
@@ -33,8 +70,7 @@ def create_header():
     )
     
     search_help_label = Gtk.Label(
-        label="Pesquise pelo título ou por palavras-chave "
-        "(ex. : #Linux #Flatpak)."
+        label="Pesquise pelo título"
     )
     
     search_box.append(search_entry)
@@ -42,10 +78,12 @@ def create_header():
     
     header_box.append(title_label)
     header_box.append(search_box)
+    header_box.append(filter_button)
     header_box.append(manage_tags_button)
     header_box.append(new_note_button)
     header_box.append(edit_note_button)
     header_box.append(delete_note_button)
+    
     
     return {
         "header_box": header_box,
@@ -54,6 +92,8 @@ def create_header():
         "new_note_button": new_note_button,
         "edit_note_button": edit_note_button,
         "delete_note_button": delete_note_button,
+        "filter_button": filter_button,
+        "tags_filter_box": tags_filter_box
     }
 
 

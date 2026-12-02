@@ -31,6 +31,8 @@ from note_windows import (
     on_edit_note_clicked,
 )
 
+from tag_filter import populate_tag_filters
+
 from database import init_db
 from notes import get_notes
 
@@ -55,9 +57,11 @@ def create_main_layout(header_box, notes_frame, content_frame):
     return main_box
 
 
-def setup_shortcuts(window, notes, notes_list,
-note_title_label, content_view,
-search_entry, tags_label):
+def setup_shortcuts(
+    window, notes, notes_list,
+    note_title_label, content_view,
+    search_entry, tags_label
+):
 
     shortcut_controller = Gtk.ShortcutController()
     shortcut_controller.set_scope(Gtk.ShortcutScope.GLOBAL)
@@ -125,7 +129,7 @@ def connect_signals(
     search_entry, edit_note_button,
     new_note_button, delete_note_button,
     manage_tags_button, export_pdf_button,
-    window
+    window, selected_tags
 ):
     notes_list.connect(
         "row-selected", on_note_selected,
@@ -135,7 +139,7 @@ def connect_signals(
 
     search_entry.connect(
         "search-changed", on_search_changed,
-        notes, notes_list
+        notes, notes_list, selected_tags
     )
 
     edit_note_button.connect(
@@ -181,12 +185,20 @@ def on_activate(app):
     new_note_button = header["new_note_button"]
     edit_note_button = header["edit_note_button"]
     delete_note_button = header["delete_note_button"]
-
+    filter_button = header["filter_button"]
+    tags_filter_box = header["tags_filter_box"]
     
     notes_panel = create_notes_panel()
     
     notes_frame = notes_panel["notes_frame"]
     notes_list = notes_panel["notes_list"]
+    
+    selected_tags = populate_tag_filters(
+        tags_filter_box,
+        search_entry,
+        notes,
+        notes_list
+    )
 
     content_panel = create_content_panel(
         on_copy_code,
@@ -217,7 +229,8 @@ def on_activate(app):
         delete_note_button,
         manage_tags_button,
         export_pdf_button,
-        window
+        window,
+        selected_tags
     )
     
     populate_notes_list(notes, notes_list, notes.copy())

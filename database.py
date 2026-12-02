@@ -120,67 +120,67 @@ def delete_note(note_id):
     connection.close()
 
 
-def get_search_type(search_term):
-    if search_term.startswith("#"):
-        return "keyword"
+# ~ def get_search_type(search_term):
+    # ~ if search_term.startswith("#"):
+        # ~ return "keyword"
     
-    return "title"
+    # ~ return "title"
 
 
-def is_valid_search(search_term):
-    words = search_term.split()
+# ~ def is_valid_search(search_term):
+    # ~ words = search_term.split()
     
-    has_keyword = any(word.startswith("#") for word in words)
-    has_normal_word = any(not word.startswith("#") for word in words)
+    # ~ has_keyword = any(word.startswith("#") for word in words)
+    # ~ has_normal_word = any(not word.startswith("#") for word in words)
     
-    return not (has_keyword and has_normal_word)
+    # ~ return not (has_keyword and has_normal_word)
 
 
-def has_valid_keywords(search_term):
-    words = search_term.split()
+# ~ def has_valid_keywords(search_term):
+    # ~ words = search_term.split()
     
-    return all(
-        word.startswith("#") and len(word) > 1
-        and not word.startswith("##")
-        for word in words
-    )
+    # ~ return all(
+        # ~ word.startswith("#") and len(word) > 1
+        # ~ and not word.startswith("##")
+        # ~ for word in words
+    # ~ )
 
 
-def extract_keywords(search_term):
-    words = search_term.split()
+# ~ def extract_keywords(search_term):
+    # ~ words = search_term.split()
     
-    keywords = [
-        word[1:]
-        for word in words
-    ]
+    # ~ keywords = [
+        # ~ word[1:]
+        # ~ for word in words
+    # ~ ]
     
-    return keywords
+    # ~ return keywords
 
 
-def search_notes_by_keywords(keywords):
-    connection = connect_db()
-    cursor = connection.cursor()
+# ~ def search_notes_by_keywords(keywords):
+    # ~ connection = connect_db()
+    # ~ cursor = connection.cursor()
     
-    conditions = " OR ".join(
-        ["title LIKE ?" for keyowrd in keywords]
-    )
+    # ~ conditions = " OR ".join(
+        # ~ ["title LIKE ?" for keyowrd in keywords]
+    # ~ )
     
-    query = f"""
-        SELECT *
-        FROM notes
-        WHERE {conditions}
-        ORDER BY updated_at DESC
-    """
+    # ~ query = f"""
+        # ~ SELECT *
+        # ~ FROM notes
+        # ~ WHERE {conditions}
+        # ~ ORDER BY updated_at DESC
+    # ~ """
     
-    parameters = tuple(f"%{keyword}%" for keyword in keywords)
+    # ~ parameters = tuple(f"%{keyword}%" for keyword in keywords)
     
-    cursor.execute(query, parameters)
+    # ~ cursor.execute(query, parameters)
     
-    rows = cursor.fetchall()
-    notes = [dict(row) for row in rows]
+    # ~ rows = cursor.fetchall()
+    # ~ notes = [dict(row) for row in rows]
     
-    connection.close()
-    return notes
+    # ~ connection.close()
+    # ~ return notes
 
 
 def search_notes_by_title(search_term):
@@ -207,17 +207,7 @@ def validate_search(search_term):
     
     if not search_term:
         return "empty"
-    
-    
-    search_type = get_search_type(search_term)
-    
-    if not is_valid_search(search_term):
-        return "invalid"
-    
-    if search_type == "keyword":
-        if not has_valid_keywords(search_term):
-            return "invalid_keywords"
-    
+        
     return "ok"
 
 
@@ -228,13 +218,7 @@ def search_notes(search_term):
         return [], status
     
     search_term = search_term.strip()
-    search_type = get_search_type(search_term)
-    
-    if search_type == "title":
-        notes = search_notes_by_title(search_term)
-    else:
-        keywords = extract_keywords(search_term)
-        notes = search_notes_by_keywords(keywords)
+    notes = search_notes_by_title(search_term)
     
     return notes, status
 

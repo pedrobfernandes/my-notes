@@ -78,3 +78,13 @@ def remove_tag_from_note(note_id, tag_id):
 
 def get_note_tags(note_id):
     return db_get_note_tags(note_id)
+
+
+def get_note_tag_ids(note_id):
+    tags = get_note_tags(note_id)
+    tag_ids = []
+    
+    for tag in tags:
+        tag_ids.append(tag["id"])
+    
+    return tag_ids

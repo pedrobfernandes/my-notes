@@ -8,6 +8,7 @@ from notes import (
     delete_note,
     get_note,
     get_note_tags,
+    get_note_tag_ids,
     get_notes,
     search_notes,
 )
@@ -82,18 +83,31 @@ def on_note_selected(
         update_note_content(content_label, "")
 
 
-def on_search_changed(search_entry, notes, notes_list):
+def on_search_changed(search_entry, notes, notes_list, selected_tags):
     search_term = search_entry.get_text()
     search_results, status = search_notes(search_term)
 
     if status == "empty":
-        refresh_notes_list(notes, notes_list)
-
-    elif status == "ok":
-        populate_notes_list(notes, notes_list, search_results)
-
-    else:
-        populate_notes_list(notes, notes_list, [])
+        search_results = get_notes()
+    
+    elif status != "ok":
+        search_results = []
+    
+    if selected_tags:
+        filtered_notes = []
+        
+        for note in search_results:
+            note_tag_ids = get_note_tag_ids(note["id"])
+            
+            for tag_id in selected_tags:
+                if tag_id in note_tag_ids:
+                    filtered_notes.append(note)
+                    break
+        
+        search_results = filtered_notes
+    
+    populate_notes_list(notes, notes_list, search_results)
+        
 
 
 def on_delete_note_clicked(
