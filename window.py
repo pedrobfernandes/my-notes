@@ -35,6 +35,7 @@ from tag_filter import populate_tag_filters
 
 from database import init_db
 from notes import get_notes
+from backup_ui import on_backup_clicked
 
 
 def create_main_layout(header_box, notes_frame, content_frame):
@@ -129,7 +130,7 @@ def connect_signals(
     search_entry, edit_note_button,
     new_note_button, delete_note_button,
     manage_tags_button, export_pdf_button,
-    window, selected_tags
+    backup_button, window, selected_tags
 ):
     notes_list.connect(
         "row-selected", on_note_selected,
@@ -168,6 +169,12 @@ def connect_signals(
         "clicked", on_export_pdf_clicked,
         notes_list, notes, window, content_view
     )
+    
+    backup_button.connect(
+        "clicked",
+        on_backup_clicked,
+        window
+    )
 
 
 def on_activate(app):
@@ -187,6 +194,7 @@ def on_activate(app):
     delete_note_button = header["delete_note_button"]
     filter_button = header["filter_button"]
     tags_filter_box = header["tags_filter_box"]
+    backup_button = header["backup_button"]
     
     notes_panel = create_notes_panel()
     
@@ -229,6 +237,7 @@ def on_activate(app):
         delete_note_button,
         manage_tags_button,
         export_pdf_button,
+        backup_button,
         window,
         selected_tags
     )
