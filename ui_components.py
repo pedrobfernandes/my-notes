@@ -21,6 +21,7 @@ def create_header():
     edit_note_button = Gtk.Button(label="Editar")
     delete_note_button = Gtk.Button(label="Eliminar")
     backup_button = Gtk.Button(label="Backup")
+    restore_button = Gtk.Button(label="Restaurar")
     
     filter_button = Gtk.MenuButton()
     filter_popover = Gtk.Popover()
@@ -81,6 +82,7 @@ def create_header():
     header_box.append(search_box)
     header_box.append(filter_button)
     header_box.append(backup_button)
+    header_box.append(restore_button)
     header_box.append(manage_tags_button)
     header_box.append(new_note_button)
     header_box.append(edit_note_button)
@@ -96,7 +98,8 @@ def create_header():
         "delete_note_button": delete_note_button,
         "filter_button": filter_button,
         "tags_filter_box": tags_filter_box,
-        "backup_button": backup_button
+        "backup_button": backup_button,
+        "restore_button": restore_button
     }
 
 

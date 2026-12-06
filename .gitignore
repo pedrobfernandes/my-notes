@@ -12,3 +12,7 @@ data/notes.db
 *.tmp
 
 *.geany
+
+# Backups
+/data/backups/
+/backup-*.zip
