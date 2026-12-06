@@ -14,8 +14,6 @@ def create_header():
         margin_bottom=10
     )
     
-    title_label = Gtk.Label(label="My Notes")
-    
     new_note_button = Gtk.Button(label="Nova Nota")
     manage_tags_button = Gtk.Button(label="Gerir tags")
     edit_note_button = Gtk.Button(label="Editar")
@@ -99,7 +97,6 @@ def create_header():
     search_box.append(search_entry)
     search_box.append(search_help_label)
     
-    header_box.append(title_label)
     header_box.append(search_box)
     header_box.append(filter_button)
     header_box.append(new_note_button)
