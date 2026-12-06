@@ -23,6 +23,27 @@ def create_header():
     backup_button = Gtk.Button(label="Backup")
     restore_button = Gtk.Button(label="Restaurar")
     
+    more_actions_button = Gtk.MenuButton(label="Mais ações")
+    
+    actions_popover_box = Gtk.Box(
+        orientation=Gtk.Orientation.VERTICAL,
+        spacing=8
+    )
+    
+    actions_popover_box.append(manage_tags_button)
+    actions_popover_box.append(backup_button)
+    actions_popover_box.append(restore_button)
+    
+    
+    for button in (manage_tags_button, backup_button, restore_button):
+        button.connect(
+            "clicked",
+            lambda btn: actions_popover.popdown()
+        )
+    
+    actions_popover = Gtk.Popover(child=actions_popover_box)
+    more_actions_button.set_popover(actions_popover)
+    
     filter_button = Gtk.MenuButton()
     filter_popover = Gtk.Popover()
     filter_button.set_popover(filter_popover)
@@ -81,12 +102,10 @@ def create_header():
     header_box.append(title_label)
     header_box.append(search_box)
     header_box.append(filter_button)
-    header_box.append(backup_button)
-    header_box.append(restore_button)
-    header_box.append(manage_tags_button)
     header_box.append(new_note_button)
     header_box.append(edit_note_button)
     header_box.append(delete_note_button)
+    header_box.append(more_actions_button)
     
     
     return {
