@@ -226,14 +226,33 @@ def create_note_window(title):
     }
 
 
-def create_note_content():
+def create_note_content(on_copy_code, on_decide_policy):
     content_textview = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR)
     content_scrolled = Gtk.ScrolledWindow(child=content_textview, vexpand=True)
     content_buffer = content_textview.get_buffer()
     
+    content_manager = WebKit.UserContentManager()
+    content_manager.register_script_message_handler("copy_code")
+    
+    content_manager.connect(
+        "script-message-received::copy_code",
+        on_copy_code
+    )
+    
+    preview_view = WebKit.WebView(
+        user_content_manager=content_manager,
+        vexpand=True, visible=False
+    )
+    
+    preview_view.connect(
+        "decide-policy",
+        on_decide_policy
+    )
+    
     return {
         "content_scrolled": content_scrolled,
-        "content_buffer": content_buffer
+        "content_buffer": content_buffer,
+        "preview_view": preview_view
     }
 
 
@@ -304,4 +323,26 @@ def create_note_tags(on_add_tag_clicked, get_tags, selected_tag_ids=None):
         "tags_box": tags_box,
         "new_tag_box": new_tag_box,
         "selected_tags": selected_tags
+    }
+
+
+def create_note_mode_buttons():
+    mode_box = Gtk.Box(
+        orientation=Gtk.Orientation.HORIZONTAL,
+        spacing=8
+    )
+    
+    edit_button = Gtk.ToggleButton(label="Editar", active=True)
+    preview_button = Gtk.ToggleButton(
+        label="Pré-visualizar",
+        group=edit_button
+    )
+    
+    mode_box.append(edit_button)
+    mode_box.append(preview_button)
+    
+    return {
+        "mode_box": mode_box,
+        "edit_button": edit_button,
+        "preview_button": preview_button
     }

@@ -7,6 +7,7 @@ from ui_components import (
     create_note_tags,
     create_note_content,
     create_new_note_buttons,
+    create_note_mode_buttons
 )
 
 from notes import (
@@ -21,7 +22,36 @@ from notes import (
 
 from tag_management import on_add_tag_clicked
 from note_list import refresh_notes_list
-from markdown_view import update_note_content
+from markdown_view import (
+    update_note_content,
+    on_copy_code,
+    on_decide_policy
+)
+
+
+def on_note_mode_changed(
+    button, content_scrolled, preview_view, content_buffer
+):
+    if button.get_active():
+        if button.get_label() == "Editar":
+           content_scrolled.set_visible(True)
+           preview_view.set_visible(False)
+       
+        elif button.get_label() == "Pré-visualizar":
+            start_iter = content_buffer.get_start_iter()
+            end_iter = content_buffer.get_end_iter()
+           
+            content = content_buffer.get_text(
+                start_iter, end_iter, True
+            )
+            
+            update_note_content(preview_view, content)
+            
+            content_scrolled.set_visible(False)
+            preview_view.set_visible(True)
+           
+           
+        
 
 
 def on_edit_discard_confirmation(dialog, result, close_data):
@@ -316,10 +346,36 @@ def on_edit_note_clicked(
             selected_tags = tags["selected_tags"]
             
             
-            content = create_note_content()
+            content = create_note_content(
+                on_copy_code,
+                on_decide_policy
+            )
 
             content_scrolled = content["content_scrolled"]
             content_buffer = content["content_buffer"]
+            
+            preview_view = content["preview_view"]
+            mode_buttons = create_note_mode_buttons()
+            mode_box = mode_buttons["mode_box"]
+            
+            edit_button = mode_buttons["edit_button"]
+            preview_button = mode_buttons["preview_button"]
+            
+            edit_button.connect(
+                "toggled",
+                on_note_mode_changed,
+                content_scrolled,
+                preview_view,
+                content_buffer
+            )
+            
+            preview_button.connect(
+                "toggled",
+                on_note_mode_changed,
+                content_scrolled,
+                preview_view,
+                content_buffer
+            )
 
             content_buffer.set_text(note["content"])
 
@@ -331,7 +387,9 @@ def on_edit_note_clicked(
             edit_note_box.append(title_entry)
             edit_note_box.append(tags_box)
             edit_note_box.append(new_tag_box)
+            edit_note_box.append(mode_box)
             edit_note_box.append(content_scrolled)
+            edit_note_box.append(preview_view)
 
            
             buttons = create_new_note_buttons(
@@ -378,6 +436,7 @@ def on_edit_note_clicked(
             edit_note_box.append(buttons_box)
             edit_note_window.present()
 
+
 def on_new_note_clicked(button, notes, notes_list):
     note_window = create_note_window("Nova nota")
 
@@ -393,9 +452,36 @@ def on_new_note_clicked(button, notes, notes_list):
     new_tag_box = tags["new_tag_box"]
     selected_tags = tags["selected_tags"]
 
-    content = create_note_content()
+    content = create_note_content(
+        on_copy_code,
+        on_decide_policy
+    )
+    
     content_scrolled = content["content_scrolled"]
     content_buffer = content["content_buffer"]
+    
+    preview_view = content["preview_view"]
+    mode_buttons = create_note_mode_buttons()
+    mode_box = mode_buttons["mode_box"]
+    
+    edit_button = mode_buttons["edit_button"]
+    preview_button = mode_buttons["preview_button"]
+    
+    edit_button.connect(
+        "toggled",
+        on_note_mode_changed,
+        content_scrolled,
+        preview_view,
+        content_buffer
+    )
+    
+    preview_button.connect(
+        "toggled",
+        on_note_mode_changed,
+        content_scrolled,
+        preview_view,
+        content_buffer
+    )
     
     buttons = create_new_note_buttons(new_note_window)
     
@@ -422,7 +508,9 @@ def on_new_note_clicked(button, notes, notes_list):
     new_note_box.append(title_entry)
     new_note_box.append(tags_box)
     new_note_box.append(new_tag_box)
+    new_note_box.append(mode_box)
     new_note_box.append(content_scrolled)
+    new_note_box.append(preview_view)
     new_note_box.append(buttons_box)
 
     new_note_window.present()
