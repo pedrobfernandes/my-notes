@@ -29,10 +29,21 @@ def populate_notes_list(notes, notes_list, note_results):
     for note in notes:
         row = Gtk.ListBoxRow()
 
-        note_label = Gtk.Label(label=note["title"])
-        note_label.set_xalign(0)
+        row_box = Gtk.Box(
+            orientation=Gtk.Orientation.HORIZONTAL,
+            spacing=8
+        )
 
-        row.set_child(note_label)
+        note_label = Gtk.Label(label=note["title"], xalign=0)
+
+        favorite_label = Gtk.Label(
+            label="★" if note["is_favorite"] else ""
+        )
+
+        row_box.append(favorite_label)
+        row_box.append(note_label)
+
+        row.set_child(row_box)
         notes_list.append(row)
 
     first_row = notes_list.get_row_at_index(0)
@@ -188,12 +199,16 @@ def on_delete_confirmation(
             update_note_content(content_label, "")
 
 
-def on_favorite_toggled(button, notes_list, notes):
+def on_favorite_toggled(
+    button, notes_list, notes,
+    search_entry, selected_tags
+):
     row = notes_list.get_selected_row()
 
     if row is not None:
         index = row.get_index()
-        note = get_note(notes[index]["id"])
+        note_id = notes[index]["id"]
+        note = get_note(note_id)
 
         if note is not None:
             is_favorite = int(button.get_active())
@@ -201,7 +216,24 @@ def on_favorite_toggled(button, notes_list, notes):
             if is_favorite != note["is_favorite"]:
                 update_note_favorite(note, is_favorite)
 
-            if is_favorite:
-                button.set_label("★")
-            else:
-                button.set_label("☆")
+                on_search_changed(
+                    search_entry, notes, notes_list, selected_tags
+                )
+
+                for index, note in enumerate(notes):
+                    if note["id"] == note_id:
+                        row = notes_list.get_row_at_index(index)
+                        notes_list.select_row(row)
+                        break
+
+#                 notes[index]["is_favorite"] = is_favorite
+#
+#             row_box = row.get_child()
+#             favorite_label = row_box.get_first_child()
+#
+#             if is_favorite:
+#                 favorite_label.set_text("★")
+#                 button.set_label("★")
+#             else:
+#                 favorite_label.set_text("")
+#                 button.set_label("☆")

@@ -134,7 +134,7 @@ def connect_signals(
 
     favorite_button.connect(
         "toggled", on_favorite_toggled,
-        notes_list, notes
+        notes_list, notes, search_entry, selected_tags
     )
 
     search_entry.connect(

@@ -72,7 +72,7 @@ def get_notes():
 
     cursor = connection.cursor()
 
-    cursor.execute("SELECT * FROM notes ORDER BY updated_at DESC")
+    cursor.execute("SELECT * FROM notes ORDER BY is_favorite DESC, updated_at DESC")
 
     rows = cursor.fetchall()
 
@@ -153,7 +153,7 @@ def search_notes_by_title(search_term):
         SELECT *
         FROM notes
         WHERE title LIKE ?
-        ORDER BY updated_at DESC
+        ORDER BY is_favorite DESC, updated_at DESC
     """, (f"%{search_term}%",))
 
     rows = cursor.fetchall()
