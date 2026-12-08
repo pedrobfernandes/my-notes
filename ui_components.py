@@ -13,98 +13,98 @@ def create_header():
         margin_end=10, margin_top=10,
         margin_bottom=10
     )
-    
+
     new_note_button = Gtk.Button(label="Nova Nota")
     manage_tags_button = Gtk.Button(label="Gerir tags")
     edit_note_button = Gtk.Button(label="Editar")
     delete_note_button = Gtk.Button(label="Eliminar")
     backup_button = Gtk.Button(label="Backup")
     restore_button = Gtk.Button(label="Restaurar")
-    
+
     more_actions_button = Gtk.MenuButton(label="Mais ações")
-    
+
     actions_popover_box = Gtk.Box(
         orientation=Gtk.Orientation.VERTICAL,
         spacing=8
     )
-    
+
     actions_popover_box.append(manage_tags_button)
     actions_popover_box.append(backup_button)
     actions_popover_box.append(restore_button)
-    
-    
+
+
     for button in (manage_tags_button, backup_button, restore_button):
         button.connect(
             "clicked",
             lambda btn: actions_popover.popdown()
         )
-    
+
     actions_popover = Gtk.Popover(child=actions_popover_box)
     more_actions_button.set_popover(actions_popover)
-    
+
     filter_button = Gtk.MenuButton()
     filter_popover = Gtk.Popover()
     filter_button.set_popover(filter_popover)
-    
+
     popover_box = Gtk.Box(
         orientation=Gtk.Orientation.VERTICAL,
         spacing=8
     )
-    
+
     filter_popover.set_child(popover_box)
-    
+
     filter_title_label = Gtk.Label(
         label="Filtrar por tags",
         xalign=0
     )
-    
+
     tags_filter_box = Gtk.Box(
         orientation=Gtk.Orientation.VERTICAL,
         spacing=6
     )
-    
+
     popover_box.append(filter_title_label)
     popover_box.append(tags_filter_box)
-    
+
     filter_box = Gtk.Box(
         orientation=Gtk.Orientation.HORIZONTAL,
         spacing=6
     )
-    
+
     filter_icon = Gtk.Image.new_from_icon_name("tag")
     filter_label = Gtk.Label(label="Filtrar")
-    
+
     filter_box.append(filter_icon)
     filter_box.append(filter_label)
-    
+
     filter_button.set_child(filter_box)
-    
+
     search_box = Gtk.Box(
         orientation=Gtk.Orientation.VERTICAL,
         spacing=12, margin_top=6, margin_bottom=6
     )
-    
+
     search_entry = Gtk.SearchEntry(
         placeholder_text="Pesquisar notas...",
         width_chars=30, max_width_chars=100,
         halign=Gtk.Align.CENTER, hexpand=True
     )
-    
+
     search_help_label = Gtk.Label(
         label="Pesquise pelo título"
     )
-    
+
     search_box.append(search_entry)
     search_box.append(search_help_label)
-    
+
     header_box.append(search_box)
     header_box.append(filter_button)
     header_box.append(new_note_button)
     header_box.append(edit_note_button)
     header_box.append(delete_note_button)
     header_box.append(more_actions_button)
-    
-    
+
+
     return {
         "header_box": header_box,
         "search_entry": search_entry,
@@ -126,21 +126,21 @@ def create_notes_panel():
         margin_start=12, margin_end=12,
         margin_top=12, margin_bottom=12
     )
-    
+
     notes_frame = Gtk.Frame(child=notes_box)
     notes_frame.set_size_request(240, -1)
-    
+
     notes_label = Gtk.Label(
         label="Lista de notas",
         margin_bottom=12,
         xalign=0
     )
-    
+
     notes_box.append(notes_label)
-    
+
     notes_list = Gtk.ListBox()
     notes_box.append(notes_list)
-    
+
     return {
         "notes_frame": notes_frame,
         "notes_list": notes_list
@@ -153,73 +153,80 @@ def create_content_panel(on_copy_code, on_decide_policy):
         margin_start=10, margin_end=10,
         margin_top=10, margin_bottom=10
     )
-    
+
     content_frame = Gtk.Frame(child=content_box, hexpand=True)
-    
+
     note_title_label = Gtk.Label(xalign=0, margin_bottom=12)
     note_title_label.set_markup(
         "<span size='large' weight='bold'>Título da nota</span>"
     )
-    
+
+    favorite_button = Gtk.ToggleButton(
+        label="☆",
+        tooltip_text="Marcar como favorita"
+    )
+
     content_manager = WebKit.UserContentManager()
     content_manager.register_script_message_handler("copy_code")
     content_manager.connect(
         "script-message-received::copy_code",
         on_copy_code
     )
-    
+
     content_view = WebKit.WebView(
         user_content_manager=content_manager,
         hexpand=True, vexpand=True
     )
-    
+
     content_view.connect("decide-policy", on_decide_policy)
     content_view.load_html("<p>Conteúdo da nota</p>", None)
-    
+
     note_header_box = Gtk.Box(
         orientation=Gtk.Orientation.HORIZONTAL,
         spacing=10, hexpand=True
     )
-    
+
     export_pdf_button = Gtk.Button(
         label="Exportar PDF",
         margin_bottom=10
     )
-    
+
     note_header_box.append(note_title_label)
+    note_header_box.append(favorite_button)
     note_header_box.append(export_pdf_button)
-    
+
     tags_label = Gtk.Label(
         xalign=0,
         halign=Gtk.Align.START,
         visible=False
     )
-    
+
     content_box.append(note_header_box)
     content_box.append(tags_label)
     content_box.append(content_view)
-    
+
     return {
         "content_frame": content_frame,
         "note_title_label": note_title_label,
         "tags_label": tags_label,
         "content_view": content_view,
-        "export_pdf_button": export_pdf_button
+        "export_pdf_button": export_pdf_button,
+        "favorite_button": favorite_button
     }
 
 
 def create_note_window(title):
     window = Gtk.Window(title=title)
     window.set_default_size(700, 400)
-    
+
     box = Gtk.Box(
         orientation=Gtk.Orientation.VERTICAL,
         spacing=10, margin_start=12, margin_end=12,
         margin_top=12, margin_bottom=12
     )
-    
+
     window.set_child(box)
-    
+
     return {
         "window": window,
         "box": box
@@ -230,25 +237,25 @@ def create_note_content(on_copy_code, on_decide_policy):
     content_textview = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR)
     content_scrolled = Gtk.ScrolledWindow(child=content_textview, vexpand=True)
     content_buffer = content_textview.get_buffer()
-    
+
     content_manager = WebKit.UserContentManager()
     content_manager.register_script_message_handler("copy_code")
-    
+
     content_manager.connect(
         "script-message-received::copy_code",
         on_copy_code
     )
-    
+
     preview_view = WebKit.WebView(
         user_content_manager=content_manager,
         vexpand=True, visible=False
     )
-    
+
     preview_view.connect(
         "decide-policy",
         on_decide_policy
     )
-    
+
     return {
         "content_scrolled": content_scrolled,
         "content_buffer": content_buffer,
@@ -261,22 +268,22 @@ def create_new_note_buttons(window, save_label="Guardar"):
         orientation=Gtk.Orientation.HORIZONTAL,
         spacing=8, halign=Gtk.Align.END
     )
-    
+
     save_button = Gtk.Button(label=save_label)
-    
+
     cancel_button = Gtk.Button(label="Cancelar")
     cancel_button.connect(
         "clicked",
         lambda button: window.close()
     )
-    
+
     buttons_box.append(save_button)
     buttons_box.append(cancel_button)
-    
+
     return {
         "buttons_box": buttons_box,
         "save_button": save_button
-        
+
     }
 
 
@@ -285,40 +292,39 @@ def create_note_tags(on_add_tag_clicked, get_tags, selected_tag_ids=None):
         orientation=Gtk.Orientation.HORIZONTAL,
         spacing=8, halign=Gtk.Align.START
     )
-    
+
     new_tag_entry = Gtk.Entry(placeholder_text="Nova tag...")
     add_tag_button = Gtk.Button(label="Adicionar tag")
-    
+
     new_tag_box = Gtk.Box(
         orientation=Gtk.Orientation.HORIZONTAL,
         spacing=8
     )
-    
+
     new_tag_box.append(new_tag_entry)
     new_tag_box.append(add_tag_button)
-    
+
     selected_tags = []
-    
+
     for tag in get_tags():
         tag_check = Gtk.CheckButton(label=tag["name"])
-        
-        if selected_tag_ids is not None:
-            if tag["id"] in selected_tag_ids:
-                tag_check.set_active(True)
-                
+
+        if selected_tag_ids is not None and tag["id"] in selected_tag_ids:
+            tag_check.set_active(True)
+
         tags_box.append(tag_check)
-        
+
         selected_tags.append({
             "id": tag["id"],
             "check": tag_check
         })
-    
+
     add_tag_button.connect(
         "clicked", on_add_tag_clicked,
         new_tag_entry, tags_box,
         selected_tags
     )
-    
+
     return {
         "tags_box": tags_box,
         "new_tag_box": new_tag_box,
@@ -331,16 +337,16 @@ def create_note_mode_buttons():
         orientation=Gtk.Orientation.HORIZONTAL,
         spacing=8
     )
-    
+
     edit_button = Gtk.ToggleButton(label="Editar", active=True)
     preview_button = Gtk.ToggleButton(
         label="Pré-visualizar",
         group=edit_button
     )
-    
+
     mode_box.append(edit_button)
     mode_box.append(preview_button)
-    
+
     return {
         "mode_box": mode_box,
         "edit_button": edit_button,

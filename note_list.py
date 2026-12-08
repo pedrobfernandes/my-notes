@@ -2,15 +2,16 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 
-from gi.repository import Gtk, GLib
+from gi.repository import GLib, Gtk
 
 from notes import (
     delete_note,
     get_note,
-    get_note_tags,
     get_note_tag_ids,
+    get_note_tags,
     get_notes,
     search_notes,
+    update_note_favorite,
 )
 
 
@@ -49,6 +50,7 @@ def on_note_selected(
     list_box, row, notes,
     content_label,
     note_title_label,
+    favorite_button,
     tags_label,
     update_note_content
 ):
@@ -59,26 +61,35 @@ def on_note_selected(
 
         if note is not None:
             note_tags = get_note_tags(note_id)
-            
+
             if note_tags:
                 tags_text = "  ".join(
                     f"#{tag['name']}" for tag in note_tags
                 )
-                
+
                 tags_label.set_text(tags_text)
                 tags_label.set_visible(True)
             else:
                 tags_label.set_visible(False)
-                
-            
+
+
             safe_title = GLib.markup_escape_text(note["title"])
             note_title_label.set_markup(
                 f"<span size='large' weight='bold'>{safe_title}</span>"
             )
-            
+
+            if note["is_favorite"]:
+                favorite_button.set_active(True)
+                favorite_button.set_label("★")
+            else:
+                favorite_button.set_active(False)
+                favorite_button.set_label("☆")
+
             update_note_content(content_label, note["content"])
     else:
         note_title_label.set_text("")
+        favorite_button.set_active(False)
+        favorite_button.set_label("☆")
         tags_label.set_visible(False)
         update_note_content(content_label, "")
 
@@ -89,25 +100,25 @@ def on_search_changed(search_entry, notes, notes_list, selected_tags):
 
     if status == "empty":
         search_results = get_notes()
-    
+
     elif status != "ok":
         search_results = []
-    
+
     if selected_tags:
         filtered_notes = []
-        
+
         for note in search_results:
             note_tag_ids = get_note_tag_ids(note["id"])
-            
+
             for tag_id in selected_tags:
                 if tag_id in note_tag_ids:
                     filtered_notes.append(note)
                     break
-        
+
         search_results = filtered_notes
-    
+
     populate_notes_list(notes, notes_list, search_results)
-        
+
 
 
 def on_delete_note_clicked(
@@ -175,3 +186,22 @@ def on_delete_confirmation(
         else:
             note_title_label.set_text("")
             update_note_content(content_label, "")
+
+
+def on_favorite_toggled(button, notes_list, notes):
+    row = notes_list.get_selected_row()
+
+    if row is not None:
+        index = row.get_index()
+        note = get_note(notes[index]["id"])
+
+        if note is not None:
+            is_favorite = int(button.get_active())
+
+            if is_favorite != note["is_favorite"]:
+                update_note_favorite(note, is_favorite)
+
+            if is_favorite:
+                button.set_label("★")
+            else:
+                button.set_label("☆")
