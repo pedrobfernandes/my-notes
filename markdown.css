@@ -1,13 +1,18 @@
 html {
     font-size: 16px;
+    background-color: #161B22;
 }
+
 
 body {
     font-family: sans-serif;
     font-size: 1rem;
     line-height: 1.6;
     margin: 1.5rem;
+    background-color: #161B22;
+    color: #E6EDF3;
 }
+
 
 h1,
 h2,
@@ -16,9 +21,30 @@ h4,
 h5,
 h6 {
     line-height: 1.3;
-    margin-top: 1.5;
-    margin-bottom: 0.75;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+    color: #F0F6FC;
 }
+
+
+h1 {
+    font-size: 2rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 0.1rem solid #30363D;
+}
+
+
+h2 {
+    font-size: 1.5rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 0.1rem solid #30363D;
+}
+
+
+h3 {
+    font-size: 1.25rem;
+}
+
 
 p {
     margin-top: 0;
@@ -33,9 +59,11 @@ ol {
     margin-bottom: 1rem;
 }
 
+
 li {
     margin-bottom: 0.35rem;
 }
+
 
 pre {
     padding: 1rem;
@@ -44,25 +72,36 @@ pre {
     border-radius: 0.5rem;
     overflow-x: auto;
     position: relative;
+    background-color: #0D1117;
+    border: 0.1rem solid #30363D;
 }
+
 
 pre code {
     font-family: monospace;
     font-size: 0.9rem;
 }
 
+
 :not(pre) > code {
     font-family: monospace;
     font-size: 0.9em;
     padding: 0.15rem 0.35rem;
     border-radius: 0.25rem;
+    background-color: #30363D;
+    color: #E6EDF3;
 }
+
 
 blockquote {
     margin: 0 0 1rem;
     padding: 0.5rem 1rem;
-    border-left: 0.25rem solid #888;
+    border-left: 0.25rem solid #58A6FF;
+    background-color: #1C2128;
+    color: #C9D1D9;
+    border-radius: 0 0.35rem 0.35rem 0;
 }
+
 
 hr {
     border: none;
@@ -72,8 +111,14 @@ hr {
 
 
 a {
+    color: #58A6FF;
     text-decoration: underline;
     text-underline-offset: 0.15rem;
+}
+
+
+a:hover {
+    color: #79C0FF;
 }
 
 
@@ -91,12 +136,14 @@ th,
 td {
     padding: 0.6rem 0.8rem;
     text-align: left;
-    border-bottom: 1rem solid #888;
+    border-bottom: 0.1rem solid #30363D;
 }
 
 
 th {
     font-weight: bold;
+    color: #F0F6FC;
+    background-color: #1C2128;
 }
 
 
@@ -106,17 +153,16 @@ th {
     transform: translateY(-50%);
     right: 1.5rem;
     padding: 0.5rem 0.8rem;
-/*
-    border: 1rem solid #444;
-*/
-    border: none;
+    border: 0.1rem solid #484F58;
     border-radius: 0.35rem;
-    background-color: #30363d;
-    color: #e6edf3;
-    font-size: 1rem;
+    background-color: #21262D;
+    color: #E6EDF3;
+    font-size: 0.9rem;
     cursor: pointer;
 }
 
+
 .copy-button:hover {
-    background-color: #444c56;
+    background-color: #30363D;
+    color: #8B949E;
 }

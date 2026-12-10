@@ -225,15 +225,3 @@ def on_favorite_toggled(
                         row = notes_list.get_row_at_index(index)
                         notes_list.select_row(row)
                         break
-
-#                 notes[index]["is_favorite"] = is_favorite
-#
-#             row_box = row.get_child()
-#             favorite_label = row_box.get_first_child()
-#
-#             if is_favorite:
-#                 favorite_label.set_text("★")
-#                 button.set_label("★")
-#             else:
-#                 favorite_label.set_text("")
-#                 button.set_label("☆")
