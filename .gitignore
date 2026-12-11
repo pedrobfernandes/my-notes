@@ -16,3 +16,6 @@ data/notes.db
 # Backups
 /data/backups/
 /backup-*.zip
+
+*proj
+*cudatext
