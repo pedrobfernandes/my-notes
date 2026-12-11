@@ -39,7 +39,7 @@ def populate_tag_filters(
     selected_tags = []
     
     for tag in tags:
-        tag_check = Gtk.CheckButton(label=tag["name"])
+        tag_check = Gtk.CheckButton(label=tag["name"], css_classes=["tag-filter"])
         
         tag_check.connect(
             "toggled",

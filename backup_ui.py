@@ -1,11 +1,11 @@
 from gi.repository import Gtk, GLib
 from backup import create_backup, restore_backup
 from note_list import refresh_notes_list
+from ui_components import show_confirmation_dialog, show_info_dialog
 
 
 def show_backup_alert(window, message, detail):
-    alert =  Gtk.AlertDialog(message=message, detail=detail)
-    alert.show(window)
+    show_info_dialog(window, message, detail)
 
 
 def on_backup_file_selected(file_dialog, result, window):
@@ -36,12 +36,7 @@ def on_backup_file_selected(file_dialog, result, window):
     )
 
 
-def on_restore_confirmation(alert, result, user_data):
-    try:
-        response = alert.choose_finish(result)
-    except GLib.Error:
-        return
-    
+def on_restore_confirmation(response, user_data):
     if response == 1:
         window, notes, notes_list, backup_path = user_data
         
@@ -78,21 +73,16 @@ def on_restore_file_selected(file_dialog, result, user_data):
     
     backup_path = file.get_path()
     
-    alert = Gtk.AlertDialog(
-        message="Restaurar backup?",
-        detail="Os dados atuais serão substituídos pelos dados do backup."
-        " Será criada automaticamente uma cópia de segurança dos dados atuais.",
-        buttons=["Cancelar", "Restaurar"],
-        cancel_button=0, default_button=1
-    )
-    
-    alert.choose(
+    show_confirmation_dialog(
         user_data[0],
-        None,
+        "Restaurar backup?",
+        "Os dados atuais serão substituídos pelos dados do backup."
+        " Será criada automaticamente uma cópia de segurança dos dados atuais.",
+        "Cancelar",
+        "Restaurar",
         on_restore_confirmation,
         (*user_data, backup_path)
     )
-    
 
 
 def on_backup_clicked(button, window):

@@ -14,6 +14,8 @@ from notes import (
     update_note_favorite,
 )
 
+from ui_components import show_confirmation_dialog
+
 
 def populate_notes_list(notes, notes_list, note_results):
     notes.clear()
@@ -27,14 +29,14 @@ def populate_notes_list(notes, notes_list, note_results):
         child = next_child
 
     for note in notes:
-        row = Gtk.ListBoxRow()
+        row = Gtk.ListBoxRow(css_classes=["note-row"])
 
         row_box = Gtk.Box(
             orientation=Gtk.Orientation.HORIZONTAL,
             spacing=8
         )
 
-        note_label = Gtk.Label(label=note["title"], xalign=0)
+        note_label = Gtk.Label(label=note["title"], xalign=0, css_classes=["note-title"])
 
         favorite_label = Gtk.Label(
             label="★" if note["is_favorite"] else ""
@@ -143,34 +145,23 @@ def on_delete_note_clicked(
         return
 
     index = row.get_index()
-
-    alert = Gtk.AlertDialog()
-
-    alert.set_message("Eliminar nota?")
-    alert.set_detail("Tem a certeza de que pretende eliminar esta nota?")
-
-    alert.set_buttons(["Cancelar", "Eliminar"])
-    alert.set_cancel_button(0)
-    alert.set_default_button(1)
-
-    alert.choose(
+    
+    show_confirmation_dialog(
         notes_list.get_root(),
-        None,
+        "Eliminar nota?",
+        "Tem a certeza que pretende eliminar esta nota?",
+        "Cancelar", "Eliminar",
         on_delete_confirmation,
         (
-            notes,
-            notes_list,
-            row,
-            index,
-            note_title_label,
-            content_label,
-            update_note_content
+            notes, notes_list,
+            row, index, note_title_label,
+            content_label, update_note_content
         )
     )
 
 
 def on_delete_confirmation(
-   alert, result, user_data
+   response, user_data
 ):
     (
         notes,
@@ -181,8 +172,6 @@ def on_delete_confirmation(
         content_label,
         update_note_content
     ) = user_data
-
-    response = alert.choose_finish(result)
 
     if response == 1:
         note_id = notes[index]["id"]

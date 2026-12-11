@@ -3,7 +3,134 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("WebKit", "6.0")
 
-from gi.repository import Gtk, WebKit
+from gi.repository import Gtk, Gdk, WebKit
+
+
+def on_key_pressed(controller, keyval, keycode, state, dialog):
+        if keyval == Gdk.KEY_Escape:
+            dialog.close()
+            return True
+        
+        return False
+
+
+def show_confirmation_dialog(
+    parent, message, detail,
+    cancel_text, confirm_text,
+    on_response, user_data
+):
+    dialog = Gtk.Window(
+        modal=True,
+        transient_for=parent,
+        title="Confirmação",
+        resizable=False
+    )
+    
+    dialog_box = Gtk.Box(
+        orientation=Gtk.Orientation.VERTICAL,
+        spacing=12, margin_start=20, margin_end=20,
+        margin_top=20, margin_bottom=20
+    )
+    
+    message_label = Gtk.Label(
+        label=message, xalign=0,
+        wrap=True, css_classes=["dialog-message"]
+    )
+    
+    detail_label = Gtk.Label(
+        label=detail, xalign=0,
+        wrap=True, css_classes=["dialog-detail"]
+    )
+    
+    
+    def on_cancel_clicked(button):
+        dialog.destroy()
+        on_response(0, user_data)
+    
+    
+    def on_confirm_clicked(button):
+        dialog.destroy()
+        on_response(1, user_data)
+
+
+    def on_close_requested(window):
+        on_response(0, user_data)
+        return False
+
+
+    buttons_box = Gtk.Box(
+        orientation=Gtk.Orientation.HORIZONTAL,
+        spacing=8, halign=Gtk.Align.END
+    )
+    
+    cancel_button = Gtk.Button(label=cancel_text, css_classes=["dialog-button"])
+    confirm_button = Gtk.Button(label=confirm_text, css_classes=["dialog-button"])
+    
+    cancel_button.connect("clicked", on_cancel_clicked)
+    confirm_button.connect("clicked", on_confirm_clicked)
+    
+    buttons_box.append(cancel_button)
+    buttons_box.append(confirm_button)
+    
+    dialog_box.append(message_label)
+    dialog_box.append(detail_label)
+    dialog_box.append(buttons_box)
+    
+    
+    key_controller = Gtk.EventControllerKey()
+    key_controller.connect("key-pressed", on_key_pressed, dialog)
+    dialog.add_controller(key_controller)
+    
+    dialog.set_child(dialog_box)
+    dialog.connect("close-request", on_close_requested)
+    dialog.present()
+
+
+def show_info_dialog(parent, message, detail):
+    dialog = Gtk.Window(
+        modal=True,
+        transient_for=parent,
+        title="Informação",
+        resizable=False
+    )
+    
+    dialog_box = Gtk.Box(
+        orientation=Gtk.Orientation.VERTICAL,
+        spacing=12, margin_start=20, margin_end=20,
+        margin_top=20, margin_bottom=20
+    )
+    
+    message_label = Gtk.Label(
+        label=message,
+        xalign=0,
+        wrap=True,
+        css_classes=["dialog-message"]
+    )
+
+    detail_label = Gtk.Label(
+        label=detail,
+        xalign=0,
+        wrap=True,
+        css_classes=["dialog-detail"]
+    )
+    
+    ok_button = Gtk.Button(label="OK", halign=Gtk.Align.END, css_classes=["dialog-button"])
+
+    ok_button.connect(
+        "clicked",
+        lambda button: dialog.destroy()
+    )
+    
+    dialog_box.append(message_label)
+    dialog_box.append(detail_label)
+    dialog_box.append(ok_button)
+    
+    key_controller = Gtk.EventControllerKey()
+    key_controller.connect("key-pressed", on_key_pressed, dialog)
+    dialog.add_controller(key_controller)
+    
+    dialog.set_child(dialog_box)
+    dialog.present()
 
 
 def create_header():
@@ -14,12 +141,12 @@ def create_header():
         margin_bottom=10
     )
 
-    new_note_button = Gtk.Button(label="Nova Nota")
-    manage_tags_button = Gtk.Button(label="Gerir tags")
-    edit_note_button = Gtk.Button(label="Editar")
-    delete_note_button = Gtk.Button(label="Eliminar")
-    backup_button = Gtk.Button(label="Backup")
-    restore_button = Gtk.Button(label="Restaurar")
+    new_note_button = Gtk.Button(label="Nova", css_classes=["header-button"])
+    manage_tags_button = Gtk.Button(label="Gerir tags", css_classes=["header-button"])
+    edit_note_button = Gtk.Button(label="Editar", css_classes=["header-button"])
+    delete_note_button = Gtk.Button(label="Eliminar", css_classes=["header-button"])
+    backup_button = Gtk.Button(label="Backup", css_classes=["header-button"])
+    restore_button = Gtk.Button(label="Restaurar", css_classes=["header-button"])
 
     more_actions_button = Gtk.MenuButton(label="Mais ações")
 
@@ -55,7 +182,8 @@ def create_header():
 
     filter_title_label = Gtk.Label(
         label="Filtrar por tags",
-        xalign=0
+        xalign=0,
+        css_classes=["filter-title"]
     )
 
     tags_filter_box = Gtk.Box(
@@ -68,7 +196,8 @@ def create_header():
 
     filter_box = Gtk.Box(
         orientation=Gtk.Orientation.HORIZONTAL,
-        spacing=6
+        spacing=6,
+        css_classes=["header-button"]
     )
 
     filter_icon = Gtk.Image.new_from_icon_name("tag")
@@ -87,11 +216,13 @@ def create_header():
     search_entry = Gtk.SearchEntry(
         placeholder_text="Pesquisar notas...",
         width_chars=30, max_width_chars=100,
-        halign=Gtk.Align.CENTER, hexpand=True
+        halign=Gtk.Align.CENTER, hexpand=True,
+        css_classes=["search-entry"]
     )
 
     search_help_label = Gtk.Label(
-        label="Pesquise pelo título"
+        label="Pesquise pelo título",
+        css_classes=["search-help"]
     )
 
     search_box.append(search_entry)
@@ -133,7 +264,8 @@ def create_notes_panel():
     notes_label = Gtk.Label(
         label="Lista de notas",
         margin_bottom=12,
-        xalign=0
+        xalign=0,
+        css_classes=["section-title"]
     )
 
     notes_box.append(notes_label)
@@ -155,10 +287,11 @@ def create_content_panel(on_copy_code, on_decide_policy):
     )
 
     content_frame = Gtk.Frame(child=content_box, hexpand=True)
-
-    note_title_label = Gtk.Label(xalign=0, margin_bottom=12)
-    note_title_label.set_markup(
-        "<span size='large' weight='bold'>Título da nota</span>"
+    
+    note_title_label = Gtk.Label(
+        label="Título da nota",
+        xalign=0,
+        css_classes=["content-title"]
     )
 
     favorite_button = Gtk.ToggleButton(
@@ -188,7 +321,7 @@ def create_content_panel(on_copy_code, on_decide_policy):
 
     export_pdf_button = Gtk.Button(
         label="Exportar PDF",
-        margin_bottom=10
+        css_classes=["header-button"]
     )
 
     note_header_box.append(note_title_label)
@@ -198,7 +331,8 @@ def create_content_panel(on_copy_code, on_decide_policy):
     tags_label = Gtk.Label(
         xalign=0,
         halign=Gtk.Align.START,
-        visible=False
+        visible=False,
+        css_classes=["content-tags"]
     )
 
     content_box.append(note_header_box)

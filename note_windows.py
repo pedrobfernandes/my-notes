@@ -7,7 +7,9 @@ from ui_components import (
     create_note_tags,
     create_note_content,
     create_new_note_buttons,
-    create_note_mode_buttons
+    create_note_mode_buttons,
+    show_confirmation_dialog,
+    show_info_dialog
 )
 
 from notes import (
@@ -54,9 +56,7 @@ def on_note_mode_changed(
         
 
 
-def on_edit_discard_confirmation(dialog, result, close_data):
-    response = dialog.choose_finish(result)
-
+def on_edit_discard_confirmation(response, close_data):
     edit_note_window, close_state = close_data
 
     if response == 1:
@@ -98,26 +98,14 @@ def on_edit_window_close_request(
 
     if not has_changed:
         return False
-
-    alert = Gtk.AlertDialog()
-
-    alert.set_message("Descartar alterações?")
-    alert.set_detail(
-        "Existem alterações que ainda não foram guardadas. "
-        "Pretende descartá-las?"
-    )
-
-    alert.set_buttons([
-        "Continuar a editar",
-        "Descartar alterações"
-    ])
-
-    alert.set_cancel_button(0)
-    alert.set_default_button(0)
-
-    alert.choose(
+    
+    show_confirmation_dialog(
         window,
-        None,
+        "Descartar alterações?",
+        "Existem alterações que ainda não foram guardadas. "
+        "Pretende descartá-las?",
+        "Continuar a editar",
+        "Descartar alterações",
         on_edit_discard_confirmation,
         (window, close_state)
     )
@@ -180,13 +168,11 @@ def on_save_note_clicked(
     title = title_entry.get_text().strip()
 
     if not title:
-        alert = Gtk.AlertDialog()
-
-        alert.set_message("Título obrigatório")
-        alert.set_detail("Tem que indicar um título para a nota")
-
-        alert.set_buttons(["OK"])
-        alert.show(new_note_window)
+        show_info_dialog(
+            new_note_window,
+            "Título obrigatório",
+            "Tem que indicar um título para a nota."
+        )
 
         return
 
@@ -252,13 +238,11 @@ def on_save_edit_clicked(
     title = title_entry.get_text().strip()
 
     if not title:
-        alert = Gtk.AlertDialog()
-
-        alert.set_message("Título obrigatório")
-        alert.set_detail("Tem que indicar o título para a nota.")
-
-        alert.set_buttons(["OK"])
-        alert.show(edit_note_window)
+        show_info_dialog(
+        edit_note_window,
+        "Título obrigatório",
+        "Tem que indicar um título para a nota."
+    )
 
         return
 

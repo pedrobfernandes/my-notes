@@ -11,6 +11,8 @@ from notes import (
     get_tags,
 )
 
+from ui_components import show_confirmation_dialog
+
 
 def on_add_tag_clicked(button, new_tag_entry, tags_box, selected_tags):
     name = new_tag_entry.get_text().strip()
@@ -38,12 +40,7 @@ def on_add_tag_clicked(button, new_tag_entry, tags_box, selected_tags):
         new_tag_entry.set_text("")
 
 
-def on_delete_tag_confirmation(alert, result, user_data):
-    try:
-        response = alert.choose_finish(result)
-    except GLib.Error:
-        return
-    
+def on_delete_tag_confirmation(response, user_data):
     if response == 1:
         (
             tag, tags_list, tag_box,
@@ -76,20 +73,12 @@ def on_delete_tag_confirmation(alert, result, user_data):
 def on_delete_tag_clicked(
     button, tag, tags_list, tag_box, tags_label, notes_list, notes
 ):
-    alert = Gtk.AlertDialog()
-    
-    alert.set_message("Eliminar tag?")
-    alert.set_detail(
-        f"A tag #{tag['name']} será removida de todas as notas associadas."
-    )
-    
-    alert.set_buttons(["Cancelar", "Eliminar"])
-    alert.set_cancel_button(0)
-    alert.set_default_button(1)
-    
-    alert.choose(
+    show_confirmation_dialog(
         button.get_root(),
-        None,
+        "Eliminar tag?",
+        f"A tag #{tag['name']} será removida de todas as notas associadas.",
+        "Cancelar",
+        "Eliminar",
         on_delete_tag_confirmation,
         (tag, tags_list, tag_box, tags_label, notes_list, notes)
     )

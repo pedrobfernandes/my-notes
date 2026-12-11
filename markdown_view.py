@@ -6,6 +6,7 @@ from gi.repository import Gtk, WebKit, Gio, GLib, Gdk
 
 from pathlib import Path
 from markdown_utils import render_markdown
+from ui_components import show_info_dialog
 
 BASE_DIR = Path(__file__).resolve().parent
 CSS_PATH = BASE_DIR / "markdown.css"
@@ -83,14 +84,13 @@ def on_decide_policy(web_view, decision, decision_type):
                 try:
                     Gio.AppInfo.launch_default_for_uri(uri, None)
                 except GLib.Error:
-                    alert = Gtk.AlertDialog()
-                    alert.set_message("Não foi possivel abrir o Link")
-                    alert.set_detail(
+                    show_info_dialog(
+                        web_view.get_root(),
+                        "Não foi possível abrir o link",
                         "Não existe uma aplicação predefinida disponível "
                         "para abrir este endereço."
                     )
-                    alert.set_buttons(["OK"])
-                    alert.show(web_view.get_root())
+                    
 
                 decision.ignore()
                 return True

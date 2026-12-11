@@ -1,0 +1,78 @@
+.section-title {
+    font-size: 1.1em;
+    font-weight: bold;
+}
+
+
+.note-row {
+    padding: 6px 8px;
+}
+
+
+.note-title {
+    font-size: 1.05em;
+}
+
+
+.header-button {
+    padding: 6px 16px;
+    min-height: 36px;
+    font-size: 1.05em;
+}
+
+
+.search-entry {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 1.05em;
+}
+
+
+.search-help {
+    font-size: 1.05em;
+    margin-top: 2px;
+}
+
+
+.tag-filter {
+    padding: 4px 6px;
+    font-size: 1.05em;
+}
+
+
+.tag-filter check {
+    margin-right: 8px;
+}
+
+.filter-title {
+    font-size: 1.05em;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+
+.content-title {
+    font-size: 1.1em;
+    font-weight: bold;
+}
+
+.content-tags {
+    font-size: 0.95em;
+    margin-top: 4px;
+    margin-bottom: 10px;
+}
+
+
+.dialog-message {
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+.dialog-detail {
+    font-size: 1.1em;
+}
+
+.dialog-button {
+    font-size: 1.1em;
+    padding: 6px 12px;
+}

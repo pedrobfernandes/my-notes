@@ -1,7 +1,8 @@
 import gi
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk
+from gi.repository import Gtk, Gdk
+from pathlib import Path
 
 from backup_ui import on_backup_clicked, on_restore_clicked
 from database import init_db
@@ -30,6 +31,24 @@ from ui_components import (
     create_header,
     create_notes_panel,
 )
+
+
+BASE_DIR = Path(__file__).resolve().parent
+CSS_PATH = BASE_DIR / "style.css"
+
+
+def load_css():
+    css_provider = Gtk.CssProvider()
+    css_provider.load_from_path(str(CSS_PATH))
+    
+    display = Gdk.Display.get_default()
+    
+    if display is not None:
+        Gtk.StyleContext.add_provider_for_display(
+            display,
+            css_provider,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
 
 
 def create_main_layout(header_box, notes_frame, content_frame):
@@ -183,6 +202,7 @@ def connect_signals(
 
 
 def on_activate(app):
+    load_css()
     init_db()
     notes = get_notes()
 
