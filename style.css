@@ -76,3 +76,63 @@
     font-size: 1.1em;
     padding: 6px 12px;
 }
+
+
+.note-editor {
+    font-size: 1.1em;
+    padding: 8px;
+}
+
+
+.tag-entry {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 1.05em;
+}
+
+
+.tag-button {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 1.05em
+}
+
+
+.note-tag {
+    font-size: 1.05em;
+    padding: 4px 6px;
+}
+
+
+.note-tag check {
+    margin-right: 8px;
+}
+
+
+.note-title-entry {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 1.1em;
+}
+
+
+.note-mode-button {
+    font-size: 1.05em;
+    padding: 6px 12px;
+}
+
+
+.manage-tag-label {
+    font-size: 1.05em;
+}
+
+
+.manage-tag-button {
+    font-size: 1.05em;
+    padding: 6px 12px;
+}
+
+
+.manage-tags-list row {
+    margin-bottom: 6px;
+}

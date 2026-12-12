@@ -38,22 +38,22 @@ def on_note_mode_changed(
         if button.get_label() == "Editar":
            content_scrolled.set_visible(True)
            preview_view.set_visible(False)
-       
+
         elif button.get_label() == "Pré-visualizar":
             start_iter = content_buffer.get_start_iter()
             end_iter = content_buffer.get_end_iter()
-           
+
             content = content_buffer.get_text(
                 start_iter, end_iter, True
             )
-            
+
             update_note_content(preview_view, content)
-            
+
             content_scrolled.set_visible(False)
             preview_view.set_visible(True)
-           
-           
-        
+
+
+
 
 
 def on_edit_discard_confirmation(response, close_data):
@@ -80,15 +80,15 @@ def on_edit_window_close_request(
     current_content = content_buffer.get_text(
         start_iter, end_iter, True
     )
-    
+
     current_tag_ids = []
-    
+
     for tag in selected_tags:
         if tag["check"].get_active():
             current_tag_ids.append(tag["id"])
-    
+
     tags_changed = set(current_tag_ids) != set(selected_note_tags)
-            
+
 
     has_changed = (
         current_title != original_title
@@ -98,7 +98,7 @@ def on_edit_window_close_request(
 
     if not has_changed:
         return False
-    
+
     show_confirmation_dialog(
         window,
         "Descartar alterações?",
@@ -187,7 +187,7 @@ def on_save_note_clicked(
         for tag in selected_tags:
             if tag["check"].get_active():
                 add_tag_to_note(note["id"], tag["id"])
-                
+
         refresh_notes_list(notes, notes_list)
         new_note_window.close()
 
@@ -197,7 +197,7 @@ def setup_new_note_shortcuts(
     notes, notes_list, selected_tags
 ):
     shortcut_controller = Gtk.ShortcutController()
-    
+
     save_shortcut = Gtk.Shortcut.new(
         Gtk.ShortcutTrigger.parse_string("<Control>s"),
         Gtk.CallbackAction.new(
@@ -212,7 +212,7 @@ def setup_new_note_shortcuts(
             )[1]
         )
     )
-    
+
     cancel_shortcut = Gtk.Shortcut.new(
         Gtk.ShortcutTrigger.parse_string("Escape"),
         Gtk.CallbackAction.new(
@@ -222,10 +222,10 @@ def setup_new_note_shortcuts(
             )[1]
         )
     )
-    
+
     shortcut_controller.add_shortcut(save_shortcut)
     shortcut_controller.add_shortcut(cancel_shortcut)
-    
+
     window.add_controller(shortcut_controller)
 
 
@@ -252,37 +252,37 @@ def on_save_edit_clicked(
     content = content_buffer.get_text(start_iter, end_iter, True)
 
     update_note(note, title, content)
-    
+
     current_tags = get_note_tags(note["id"])
-    
+
     current_tag_ids = [
         tag["id"] for tag in current_tags
     ]
-    
+
     for tag in selected_tags:
         tag_id = tag["id"]
-        
+
         if tag["check"].get_active():
             if tag_id not in current_tag_ids:
                 add_tag_to_note(note["id"], tag_id)
-        
+
         else:
             if tag_id in current_tag_ids:
                 remove_tag_from_note(note["id"], tag_id)
-                
-                
+
+
     updated_tags = get_note_tags(note["id"])
-    
+
     if updated_tags:
         tags_text = "  ".join(
             f"#{tag['name']}" for tag in updated_tags
         )
-        
+
         tags_label.set_text(tags_text)
         tags_label.set_visible(True)
     else:
         tags_label.set_visible(False)
-        
+
 
     safe_title = GLib.markup_escape_text(title)
     note_title_label.set_markup(
@@ -313,23 +313,26 @@ def on_edit_note_clicked(
             edit_note_window = note_window["window"]
             edit_note_box = note_window["box"]
 
-            title_entry = Gtk.Entry(text=note["title"])
-            
+            title_entry = Gtk.Entry(
+                text=note["title"],
+                css_classes=["note-title-entry"]
+            )
+
             selected_note_tags = [
                 tag["id"] for tag in get_note_tags(note_id)
             ]
-            
+
             tags = create_note_tags(
                 on_add_tag_clicked,
                 get_tags,
                 selected_note_tags
             )
-            
+
             tags_box = tags["tags_box"]
             new_tag_box = tags["new_tag_box"]
             selected_tags = tags["selected_tags"]
-            
-            
+
+
             content = create_note_content(
                 on_copy_code,
                 on_decide_policy
@@ -337,14 +340,14 @@ def on_edit_note_clicked(
 
             content_scrolled = content["content_scrolled"]
             content_buffer = content["content_buffer"]
-            
+
             preview_view = content["preview_view"]
             mode_buttons = create_note_mode_buttons()
             mode_box = mode_buttons["mode_box"]
-            
+
             edit_button = mode_buttons["edit_button"]
             preview_button = mode_buttons["preview_button"]
-            
+
             edit_button.connect(
                 "toggled",
                 on_note_mode_changed,
@@ -352,7 +355,7 @@ def on_edit_note_clicked(
                 preview_view,
                 content_buffer
             )
-            
+
             preview_button.connect(
                 "toggled",
                 on_note_mode_changed,
@@ -375,7 +378,7 @@ def on_edit_note_clicked(
             edit_note_box.append(content_scrolled)
             edit_note_box.append(preview_view)
 
-           
+
             buttons = create_new_note_buttons(
                 edit_note_window,
                 "Guardar alterações"
@@ -403,7 +406,7 @@ def on_edit_note_clicked(
                 content_label, edit_note_window,
                 search_entry, close_state, selected_tags
             )
-            
+
             setup_edit_note_shortcuts(
                 edit_note_window,
                 title_entry,
@@ -427,11 +430,13 @@ def on_new_note_clicked(button, notes, notes_list):
     new_note_window = note_window["window"]
     new_note_box = note_window["box"]
 
-    title_entry = Gtk.Entry()
-    title_entry.set_placeholder_text("Título da nota...")
-    
+    title_entry = Gtk.Entry(
+        placeholder_text="Título da nota...",
+        css_classes=["note-title-entry"]
+    )
+
     tags = create_note_tags(on_add_tag_clicked, get_tags)
-    
+
     tags_box = tags["tags_box"]
     new_tag_box = tags["new_tag_box"]
     selected_tags = tags["selected_tags"]
@@ -440,17 +445,17 @@ def on_new_note_clicked(button, notes, notes_list):
         on_copy_code,
         on_decide_policy
     )
-    
+
     content_scrolled = content["content_scrolled"]
     content_buffer = content["content_buffer"]
-    
+
     preview_view = content["preview_view"]
     mode_buttons = create_note_mode_buttons()
     mode_box = mode_buttons["mode_box"]
-    
+
     edit_button = mode_buttons["edit_button"]
     preview_button = mode_buttons["preview_button"]
-    
+
     edit_button.connect(
         "toggled",
         on_note_mode_changed,
@@ -458,7 +463,7 @@ def on_new_note_clicked(button, notes, notes_list):
         preview_view,
         content_buffer
     )
-    
+
     preview_button.connect(
         "toggled",
         on_note_mode_changed,
@@ -466,9 +471,9 @@ def on_new_note_clicked(button, notes, notes_list):
         preview_view,
         content_buffer
     )
-    
+
     buttons = create_new_note_buttons(new_note_window)
-    
+
     buttons_box = buttons["buttons_box"]
     save_button = buttons["save_button"]
 
@@ -478,7 +483,7 @@ def on_new_note_clicked(button, notes, notes_list):
         notes, notes_list, new_note_window,
         selected_tags
     )
-    
+
     setup_new_note_shortcuts(
         new_note_window,
         title_entry,

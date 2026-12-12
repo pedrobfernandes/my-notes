@@ -10,7 +10,7 @@ def on_key_pressed(controller, keyval, keycode, state, dialog):
         if keyval == Gdk.KEY_Escape:
             dialog.close()
             return True
-        
+
         return False
 
 
@@ -25,29 +25,29 @@ def show_confirmation_dialog(
         title="Confirmação",
         resizable=False
     )
-    
+
     dialog_box = Gtk.Box(
         orientation=Gtk.Orientation.VERTICAL,
         spacing=12, margin_start=20, margin_end=20,
         margin_top=20, margin_bottom=20
     )
-    
+
     message_label = Gtk.Label(
         label=message, xalign=0,
         wrap=True, css_classes=["dialog-message"]
     )
-    
+
     detail_label = Gtk.Label(
         label=detail, xalign=0,
         wrap=True, css_classes=["dialog-detail"]
     )
-    
-    
+
+
     def on_cancel_clicked(button):
         dialog.destroy()
         on_response(0, user_data)
-    
-    
+
+
     def on_confirm_clicked(button):
         dialog.destroy()
         on_response(1, user_data)
@@ -62,25 +62,25 @@ def show_confirmation_dialog(
         orientation=Gtk.Orientation.HORIZONTAL,
         spacing=8, halign=Gtk.Align.END
     )
-    
+
     cancel_button = Gtk.Button(label=cancel_text, css_classes=["dialog-button"])
     confirm_button = Gtk.Button(label=confirm_text, css_classes=["dialog-button"])
-    
+
     cancel_button.connect("clicked", on_cancel_clicked)
     confirm_button.connect("clicked", on_confirm_clicked)
-    
+
     buttons_box.append(cancel_button)
     buttons_box.append(confirm_button)
-    
+
     dialog_box.append(message_label)
     dialog_box.append(detail_label)
     dialog_box.append(buttons_box)
-    
-    
+
+
     key_controller = Gtk.EventControllerKey()
     key_controller.connect("key-pressed", on_key_pressed, dialog)
     dialog.add_controller(key_controller)
-    
+
     dialog.set_child(dialog_box)
     dialog.connect("close-request", on_close_requested)
     dialog.present()
@@ -93,13 +93,13 @@ def show_info_dialog(parent, message, detail):
         title="Informação",
         resizable=False
     )
-    
+
     dialog_box = Gtk.Box(
         orientation=Gtk.Orientation.VERTICAL,
         spacing=12, margin_start=20, margin_end=20,
         margin_top=20, margin_bottom=20
     )
-    
+
     message_label = Gtk.Label(
         label=message,
         xalign=0,
@@ -113,22 +113,22 @@ def show_info_dialog(parent, message, detail):
         wrap=True,
         css_classes=["dialog-detail"]
     )
-    
+
     ok_button = Gtk.Button(label="OK", halign=Gtk.Align.END, css_classes=["dialog-button"])
 
     ok_button.connect(
         "clicked",
         lambda button: dialog.destroy()
     )
-    
+
     dialog_box.append(message_label)
     dialog_box.append(detail_label)
     dialog_box.append(ok_button)
-    
+
     key_controller = Gtk.EventControllerKey()
     key_controller.connect("key-pressed", on_key_pressed, dialog)
     dialog.add_controller(key_controller)
-    
+
     dialog.set_child(dialog_box)
     dialog.present()
 
@@ -287,7 +287,7 @@ def create_content_panel(on_copy_code, on_decide_policy):
     )
 
     content_frame = Gtk.Frame(child=content_box, hexpand=True)
-    
+
     note_title_label = Gtk.Label(
         label="Título da nota",
         xalign=0,
@@ -368,7 +368,7 @@ def create_note_window(title):
 
 
 def create_note_content(on_copy_code, on_decide_policy):
-    content_textview = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR)
+    content_textview = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, css_classes=["note-editor"])
     content_scrolled = Gtk.ScrolledWindow(child=content_textview, vexpand=True)
     content_buffer = content_textview.get_buffer()
 
@@ -427,8 +427,8 @@ def create_note_tags(on_add_tag_clicked, get_tags, selected_tag_ids=None):
         spacing=8, halign=Gtk.Align.START
     )
 
-    new_tag_entry = Gtk.Entry(placeholder_text="Nova tag...")
-    add_tag_button = Gtk.Button(label="Adicionar tag")
+    new_tag_entry = Gtk.Entry(placeholder_text="Nova tag...", css_classes=["tag-entry"])
+    add_tag_button = Gtk.Button(label="Adicionar tag", css_classes=["tag-button"])
 
     new_tag_box = Gtk.Box(
         orientation=Gtk.Orientation.HORIZONTAL,
@@ -441,7 +441,7 @@ def create_note_tags(on_add_tag_clicked, get_tags, selected_tag_ids=None):
     selected_tags = []
 
     for tag in get_tags():
-        tag_check = Gtk.CheckButton(label=tag["name"])
+        tag_check = Gtk.CheckButton(label=tag["name"], css_classes=["note-tag"])
 
         if selected_tag_ids is not None and tag["id"] in selected_tag_ids:
             tag_check.set_active(True)
@@ -472,10 +472,15 @@ def create_note_mode_buttons():
         spacing=8
     )
 
-    edit_button = Gtk.ToggleButton(label="Editar", active=True)
+    edit_button = Gtk.ToggleButton(
+        label="Editar",
+        active=True,
+        css_classes=["note-mode-button"]
+    )
     preview_button = Gtk.ToggleButton(
         label="Pré-visualizar",
-        group=edit_button
+        group=edit_button,
+        css_classes=["note-mode-button"]
     )
 
     mode_box.append(edit_button)
