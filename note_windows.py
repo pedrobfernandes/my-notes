@@ -23,7 +23,7 @@ from notes import (
 )
 
 from tag_management import on_add_tag_clicked
-from note_list import refresh_notes_list
+from app_state import refresh_app_state
 from markdown_view import (
     update_note_content,
     on_copy_code,
@@ -161,9 +161,9 @@ def setup_edit_note_shortcuts(
 def on_save_note_clicked(
     button, title_entry,
     content_buffer,
-    notes,notes_list,
+    app_state,
     new_note_window,
-    selected_tags
+    selected_tags,
 ):
     title = title_entry.get_text().strip()
 
@@ -188,7 +188,7 @@ def on_save_note_clicked(
             if tag["check"].get_active():
                 add_tag_to_note(note["id"], tag["id"])
 
-        refresh_notes_list(notes, notes_list)
+        refresh_app_state(app_state, note["id"])
         new_note_window.close()
 
 
@@ -205,7 +205,7 @@ def setup_new_note_shortcuts(
                 on_save_note_clicked(
                     None, title_entry,
                     content_buffer, notes,
-                    notes_list, window,
+                    window,
                     selected_tags
                 ),
                 True
@@ -231,10 +231,14 @@ def setup_new_note_shortcuts(
 
 def on_save_edit_clicked(
     button, title_entry, content_buffer,
-    note, note_title_label, tags_label, content_label,
-    edit_note_window, search_entry,
+    note, app_state, edit_note_window,
     close_state, selected_tags
 ):
+    note_title_label = app_state["note_title_label"]
+    tags_label = app_state["tags_label"]
+    content_label = app_state["content_view"]
+    search_entry = app_state["notes_controls"][0]
+    
     title = title_entry.get_text().strip()
 
     if not title:
@@ -271,44 +275,52 @@ def on_save_edit_clicked(
                 remove_tag_from_note(note["id"], tag_id)
 
 
-    updated_tags = get_note_tags(note["id"])
+    # ~ updated_tags = get_note_tags(note["id"])
 
-    if updated_tags:
-        tags_text = "  ".join(
-            f"#{tag['name']}" for tag in updated_tags
-        )
+    # ~ if updated_tags:
+        # ~ tags_text = "  ".join(
+            # ~ f"#{tag['name']}" for tag in updated_tags
+        # ~ )
 
-        tags_label.set_text(tags_text)
-        tags_label.set_visible(True)
-    else:
-        tags_label.set_visible(False)
+        # ~ tags_label.set_text(tags_text)
+        # ~ tags_label.set_visible(True)
+    # ~ else:
+        # ~ tags_label.set_visible(False)
 
 
-    safe_title = GLib.markup_escape_text(title)
-    note_title_label.set_markup(
-        f"<span size='large' weight='bold'>{safe_title}</span>"
-    )
+    # ~ safe_title = GLib.markup_escape_text(title)
+    # ~ note_title_label.set_markup(
+        # ~ f"<span size='large' weight='bold'>{safe_title}</span>"
+    # ~ )
 
-    update_note_content(content_label, note["content"])
+    # ~ update_note_content(content_label, note["content"])
 
     search_entry.set_text("")
+    refresh_app_state(app_state, note["id"])
     close_state["allow_close"] = True
     edit_note_window.close()
 
 
 def on_edit_note_clicked(
-    button, notes_list, notes,
-    note_title_label, content_label, search_entry, tags_label
+    button, app_state, parent_window
 ):
+    notes_list = app_state["notes_list"]
+    visible_notes = app_state["visible_notes"]
+    note_title_label = app_state["note_title_label"]
+    content_label = app_state["content_view"]
+    tags_label = app_state["tags_label"]
+    tags_controls = app_state["tags_controls"]
+    search_entry = app_state["notes_controls"][0]
+    
     row = notes_list.get_selected_row()
 
     if row is not None:
         index = row.get_index()
-        note_id = notes[index]["id"]
+        note_id = visible_notes[index]["id"]
         note = get_note(note_id)
 
         if note is not None:
-            note_window = create_note_window("Editar nota")
+            note_window = create_note_window("Editar nota", parent_window)
 
             edit_note_window = note_window["window"]
             edit_note_box = note_window["box"]
@@ -325,7 +337,9 @@ def on_edit_note_clicked(
             tags = create_note_tags(
                 on_add_tag_clicked,
                 get_tags,
-                selected_note_tags
+                selected_note_tags,
+                tags_controls=tags_controls,
+                notes=visible_notes
             )
 
             tags_box = tags["tags_box"]
@@ -402,9 +416,8 @@ def on_edit_note_clicked(
             save_button.connect(
                 "clicked", on_save_edit_clicked,
                 title_entry, content_buffer,
-                note, note_title_label, tags_label,
-                content_label, edit_note_window,
-                search_entry, close_state, selected_tags
+                note, app_state, edit_note_window,
+                close_state, selected_tags
             )
 
             setup_edit_note_shortcuts(
@@ -424,8 +437,16 @@ def on_edit_note_clicked(
             edit_note_window.present()
 
 
-def on_new_note_clicked(button, notes, notes_list):
-    note_window = create_note_window("Nova nota")
+def on_new_note_clicked(
+    button, app_state, parent_window
+):
+    notes = app_state["notes"]
+    notes_list = app_state["notes_list"]
+    visible_notes = app_state["visible_notes"]
+    notes_controls = app_state["notes_controls"]
+    tags_controls = app_state["tags_controls"]
+    
+    note_window = create_note_window("Nova nota", parent_window)
 
     new_note_window = note_window["window"]
     new_note_box = note_window["box"]
@@ -435,7 +456,11 @@ def on_new_note_clicked(button, notes, notes_list):
         css_classes=["note-title-entry"]
     )
 
-    tags = create_note_tags(on_add_tag_clicked, get_tags)
+    tags = create_note_tags(
+        on_add_tag_clicked, get_tags,
+        tags_controls=tags_controls,
+        notes=notes
+    )
 
     tags_box = tags["tags_box"]
     new_tag_box = tags["new_tag_box"]
@@ -480,8 +505,7 @@ def on_new_note_clicked(button, notes, notes_list):
     save_button.connect(
         "clicked", on_save_note_clicked,
         title_entry, content_buffer,
-        notes, notes_list, new_note_window,
-        selected_tags
+        app_state, new_note_window, selected_tags,
     )
 
     setup_new_note_shortcuts(

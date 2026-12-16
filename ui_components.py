@@ -142,10 +142,18 @@ def create_header():
     )
 
     new_note_button = Gtk.Button(label="Nova", css_classes=["header-button"])
-    manage_tags_button = Gtk.Button(label="Gerir tags", css_classes=["header-button"])
-    edit_note_button = Gtk.Button(label="Editar", css_classes=["header-button"])
-    delete_note_button = Gtk.Button(label="Eliminar", css_classes=["header-button"])
-    backup_button = Gtk.Button(label="Backup", css_classes=["header-button"])
+    manage_tags_button = Gtk.Button(label="Gerir tags", css_classes=["header-button"], sensitive=False)
+    edit_note_button = Gtk.Button(
+        label="Editar",
+        css_classes=["header-button"],
+        sensitive=False
+    )
+    delete_note_button = Gtk.Button(
+        label="Eliminar",
+        css_classes=["header-button"],
+        sensitive=False
+    )
+    backup_button = Gtk.Button(label="Backup", css_classes=["header-button"], sensitive=False)
     restore_button = Gtk.Button(label="Restaurar", css_classes=["header-button"])
 
     more_actions_button = Gtk.MenuButton(label="Mais ações")
@@ -169,7 +177,7 @@ def create_header():
     actions_popover = Gtk.Popover(child=actions_popover_box)
     more_actions_button.set_popover(actions_popover)
 
-    filter_button = Gtk.MenuButton()
+    filter_button = Gtk.MenuButton(sensitive=False)
     filter_popover = Gtk.Popover()
     filter_button.set_popover(filter_popover)
 
@@ -217,7 +225,8 @@ def create_header():
         placeholder_text="Pesquisar notas...",
         width_chars=30, max_width_chars=100,
         halign=Gtk.Align.CENTER, hexpand=True,
-        css_classes=["search-entry"]
+        css_classes=["search-entry"],
+        sensitive=False
     )
 
     search_help_label = Gtk.Label(
@@ -296,7 +305,8 @@ def create_content_panel(on_copy_code, on_decide_policy):
 
     favorite_button = Gtk.ToggleButton(
         label="☆",
-        tooltip_text="Marcar como favorita"
+        tooltip_text="Marcar como favorita",
+        sensitive=False
     )
 
     content_manager = WebKit.UserContentManager()
@@ -312,7 +322,6 @@ def create_content_panel(on_copy_code, on_decide_policy):
     )
 
     content_view.connect("decide-policy", on_decide_policy)
-    content_view.load_html("<p>Conteúdo da nota</p>", None)
 
     note_header_box = Gtk.Box(
         orientation=Gtk.Orientation.HORIZONTAL,
@@ -321,7 +330,8 @@ def create_content_panel(on_copy_code, on_decide_policy):
 
     export_pdf_button = Gtk.Button(
         label="Exportar PDF",
-        css_classes=["header-button"]
+        css_classes=["header-button"],
+        sensitive=False
     )
 
     note_header_box.append(note_title_label)
@@ -349,10 +359,10 @@ def create_content_panel(on_copy_code, on_decide_policy):
     }
 
 
-def create_note_window(title):
-    window = Gtk.Window(title=title)
+def create_note_window(title, parent_window):
+    window = Gtk.Window(title=title, transient_for=parent_window, modal=True)
     window.set_default_size(700, 400)
-
+    
     box = Gtk.Box(
         orientation=Gtk.Orientation.VERTICAL,
         spacing=10, margin_start=12, margin_end=12,
@@ -421,7 +431,11 @@ def create_new_note_buttons(window, save_label="Guardar"):
     }
 
 
-def create_note_tags(on_add_tag_clicked, get_tags, selected_tag_ids=None):
+def create_note_tags(
+    on_add_tag_clicked, get_tags,
+    selected_tag_ids=None,
+    tags_controls=None, notes=None
+):
     tags_box = Gtk.Box(
         orientation=Gtk.Orientation.HORIZONTAL,
         spacing=8, halign=Gtk.Align.START
@@ -456,7 +470,8 @@ def create_note_tags(on_add_tag_clicked, get_tags, selected_tag_ids=None):
     add_tag_button.connect(
         "clicked", on_add_tag_clicked,
         new_tag_entry, tags_box,
-        selected_tags
+        selected_tags,
+        tags_controls, notes
     )
 
     return {

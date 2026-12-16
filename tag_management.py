@@ -11,14 +11,26 @@ from notes import (
     get_tags,
 )
 
+from app_state import update_tags_controls
 from ui_components import show_confirmation_dialog
 
 
-def on_add_tag_clicked(button, new_tag_entry, tags_box, selected_tags):
+def on_add_tag_clicked(
+    button, new_tag_entry, tags_box,
+    selected_tags, tags_controls, notes
+):
     name = new_tag_entry.get_text().strip()
 
     if name:
         tag_id = add_tag(name)
+        
+        if tag_id is not None:
+            update_tags_controls(
+                tags_controls,
+                bool(notes),
+                True
+            )
+            
 
         tag_exists = False
 
@@ -44,18 +56,26 @@ def on_delete_tag_confirmation(response, user_data):
     if response == 1:
         (
             tag, tags_list, tag_box,
-            tags_label, notes_list, notes
+            tags_label, notes_list, notes,
+            visible_notes, tags_controls
 
         ) = user_data
 
         delete_tag(tag["id"])
+        
+        update_tags_controls(
+            tags_controls,
+            bool(notes),
+            bool(get_tags())
+        )
+        
         tags_list.remove(tag_box.get_parent())
 
         row = notes_list.get_selected_row()
 
         if row is not None:
             index = row.get_index()
-            note_id = notes[index]["id"]
+            note_id = visible_notes[index]["id"]
 
             note_tags = get_note_tags(note_id)
 
@@ -71,7 +91,7 @@ def on_delete_tag_confirmation(response, user_data):
 
 
 def on_delete_tag_clicked(
-    button, tag, tags_list, tag_box, tags_label, notes_list, notes
+    button, tag, tags_list, tag_box, tags_label, notes_list, notes, visible_notes, tags_controls
 ):
     show_confirmation_dialog(
         button.get_root(),
@@ -80,12 +100,18 @@ def on_delete_tag_clicked(
         "Cancelar",
         "Eliminar",
         on_delete_tag_confirmation,
-        (tag, tags_list, tag_box, tags_label, notes_list, notes)
+        (tag, tags_list, tag_box, tags_label, notes_list, notes, visible_notes, tags_controls)
     )
 
 
-def on_manage_tags_clicked(button, tags_label, notes_list, notes):
-    manage_tags_window = Gtk.Window()
+def on_manage_tags_clicked(button, app_state, parent_window):
+    tags_label = app_state["tags_label"]
+    notes_list = app_state["notes_list"]
+    notes = app_state["notes"]
+    visible_notes = app_state["visible_notes"]
+    tags_controls = app_state["tags_controls"]
+    
+    manage_tags_window = Gtk.Window(transient_for=parent_window, modal=True)
     manage_tags_window.set_title("Gerir tags")
     manage_tags_window.set_default_size(400, 300)
 
@@ -107,9 +133,6 @@ def on_manage_tags_clicked(button, tags_label, notes_list, notes):
     tags_scrolled.set_vexpand(True)
 
     for tag in get_tags():
-        # tag_box = Gtk.Box(
-            # orientation=Gtk.Orientation.HORIZONTAL
-        # )
         tag_box = Gtk.Box(
             orientation=Gtk.Orientation.HORIZONTAL,
             spacing=10
@@ -123,7 +146,7 @@ def on_manage_tags_clicked(button, tags_label, notes_list, notes):
 
         delete_button = Gtk.Button(
             label="Eliminar",
-            css_classes=["manage-tag-button"]
+            css_classes=["manage-tag-button"],
         )
 
         delete_button.connect(
@@ -134,7 +157,9 @@ def on_manage_tags_clicked(button, tags_label, notes_list, notes):
             tag_box,
             tags_label,
             notes_list,
-            notes
+            notes,
+            visible_notes,
+            tags_controls,
         )
 
         tag_box.append(tag_label)

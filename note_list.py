@@ -17,9 +17,9 @@ from notes import (
 from ui_components import show_confirmation_dialog
 
 
-def populate_notes_list(notes, notes_list, note_results):
-    notes.clear()
-    notes.extend(note_results)
+def populate_notes_list(notes_list, note_results, visible_notes):
+    visible_notes.clear()
+    visible_notes.extend(note_results)
 
     child = notes_list.get_first_child()
 
@@ -28,7 +28,7 @@ def populate_notes_list(notes, notes_list, note_results):
         notes_list.remove(child)
         child = next_child
 
-    for note in notes:
+    for note in visible_notes:
         row = Gtk.ListBoxRow(css_classes=["note-row"])
 
         row_box = Gtk.Box(
@@ -54,25 +54,26 @@ def populate_notes_list(notes, notes_list, note_results):
         notes_list.select_row(first_row)
 
 
-def refresh_notes_list(notes, notes_list):
-    note_results = get_notes()
-    populate_notes_list(notes, notes_list, note_results)
-
-
 def on_note_selected(
-    list_box, row, notes,
-    content_label,
-    note_title_label,
-    favorite_button,
-    tags_label,
-    update_note_content
+    list_box, row, app_state
 ):
+    visible_notes = app_state["visible_notes"]
+    content_label = app_state["content_view"]
+    note_title_label = app_state["note_title_label"]
+    tags_label = app_state["tags_label"]
+    update_note_content = app_state["update_note_content"]
+    note_buttons = app_state["note_buttons"]
+    
+    favorite_button = note_buttons[0]
+
     if row is not None:
         index = row.get_index()
-        note_id = notes[index]["id"]
+        note_id = visible_notes[index]["id"]
         note = get_note(note_id)
 
         if note is not None:
+            for button in note_buttons:
+                button.set_sensitive(True)
             note_tags = get_note_tags(note_id)
 
             if note_tags:
@@ -101,13 +102,22 @@ def on_note_selected(
             update_note_content(content_label, note["content"])
     else:
         note_title_label.set_text("")
+
+        for button in note_buttons:
+            button.set_sensitive(False)
+
         favorite_button.set_active(False)
         favorite_button.set_label("☆")
         tags_label.set_visible(False)
         update_note_content(content_label, "")
 
 
-def on_search_changed(search_entry, notes, notes_list, selected_tags):
+def on_search_changed(search_entry, app_state):
+    notes = app_state["notes"]
+    notes_list = app_state["notes_list"]
+    selected_tags = app_state["selected_tags"]
+    visible_notes = app_state["visible_notes"]
+    
     search_term = search_entry.get_text()
     search_results, status = search_notes(search_term)
 
@@ -130,73 +140,66 @@ def on_search_changed(search_entry, notes, notes_list, selected_tags):
 
         search_results = filtered_notes
 
-    populate_notes_list(notes, notes_list, search_results)
+    populate_notes_list(notes_list, search_results, visible_notes)
 
 
 
-def on_delete_note_clicked(
-    button, notes_list, notes,
-    note_title_label, content_label,
-    update_note_content
-):
+def on_delete_note_clicked(button, app_state):
+    notes_list = app_state["notes_list"]
+    visible_notes = app_state["visible_notes"]
+
     row = notes_list.get_selected_row()
 
     if row is None:
         return
 
     index = row.get_index()
-    
+
     show_confirmation_dialog(
         notes_list.get_root(),
         "Eliminar nota?",
         "Tem a certeza que pretende eliminar esta nota?",
         "Cancelar", "Eliminar",
-        on_delete_confirmation,
-        (
-            notes, notes_list,
-            row, index, note_title_label,
-            content_label, update_note_content
+        on_delete_confirmation,(
+            app_state, row, index,
+            app_state["refresh_app_state"]
         )
     )
 
 
-def on_delete_confirmation(
-   response, user_data
-):
-    (
-        notes,
-        notes_list,
-        row,
-        index,
-        note_title_label,
-        content_label,
-        update_note_content
-    ) = user_data
+def on_delete_confirmation(response, user_data):
+    app_state, row, index, refresh_app_state = user_data
 
     if response == 1:
-        note_id = notes[index]["id"]
+        visible_notes = app_state["visible_notes"]
+        note_id = visible_notes[index]["id"]
+
+        selected_note_id = None
+
+        if len(visible_notes) > 1:
+            next_index = index + 1
+
+            if next_index >= len(visible_notes):
+                next_index = index - 1
+
+            selected_note_id = visible_notes[next_index]["id"]
+
         delete_note(note_id)
-        notes_list.remove(row)
-        notes.pop(index)
-
-        if notes:
-            new_index = min(index, len(notes) - 1)
-            new_row = notes_list.get_row_at_index(new_index)
-            notes_list.select_row(new_row)
-        else:
-            note_title_label.set_text("")
-            update_note_content(content_label, "")
+        refresh_app_state(app_state, selected_note_id)
 
 
-def on_favorite_toggled(
-    button, notes_list, notes,
-    search_entry, selected_tags
-):
+def on_favorite_toggled(button, app_state):
+    notes_list = app_state["notes_list"]
+    notes = app_state["notes"]
+    visible_notes = app_state["visible_notes"]
+    search_entry = app_state["notes_controls"][0]
+    selected_tags = app_state["selected_tags"]
+    
     row = notes_list.get_selected_row()
 
     if row is not None:
         index = row.get_index()
-        note_id = notes[index]["id"]
+        note_id = visible_notes[index]["id"]
         note = get_note(note_id)
 
         if note is not None:
@@ -206,10 +209,10 @@ def on_favorite_toggled(
                 update_note_favorite(note, is_favorite)
 
                 on_search_changed(
-                    search_entry, notes, notes_list, selected_tags
+                    search_entry, app_state
                 )
 
-                for index, note in enumerate(notes):
+                for index, note in enumerate(visible_notes):
                     if note["id"] == note_id:
                         row = notes_list.get_row_at_index(index)
                         notes_list.select_row(row)

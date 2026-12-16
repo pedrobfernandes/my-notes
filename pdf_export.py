@@ -87,14 +87,16 @@ def on_pdf_print_failed(operation, error):
 
 
 
-def on_export_pdf_clicked(
-    button, notes_list, notes, window, content_view
-):
+def on_export_pdf_clicked(button, app_state, window):
+    notes_list = app_state["notes_list"]
+    visible_notes = app_state["visible_notes"]
+    content_view = app_state["content_view"]
+
     row = notes_list.get_selected_row()
 
     if row is not None:
         index = row.get_index()
-        note_id = notes[index]["id"]
+        note_id = visible_notes[index]["id"]
 
         note = get_note(note_id)
 

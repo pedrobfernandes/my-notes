@@ -4,6 +4,12 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk, Gdk
 from pathlib import Path
 
+from app_state import (
+    update_notes_controls,
+    update_tags_controls,
+    refresh_app_state
+)
+
 from backup_ui import on_backup_clicked, on_restore_clicked
 from database import init_db
 from markdown_view import (
@@ -22,7 +28,7 @@ from note_windows import (
     on_edit_note_clicked,
     on_new_note_clicked,
 )
-from notes import get_notes
+from notes import get_notes, get_tags
 from pdf_export import on_export_pdf_clicked
 from tag_filter import populate_tag_filters
 from tag_management import on_manage_tags_clicked
@@ -40,9 +46,9 @@ CSS_PATH = BASE_DIR / "style.css"
 def load_css():
     css_provider = Gtk.CssProvider()
     css_provider.load_from_path(str(CSS_PATH))
-    
+
     display = Gdk.Display.get_default()
-    
+
     if display is not None:
         Gtk.StyleContext.add_provider_for_display(
             display,
@@ -71,12 +77,7 @@ def create_main_layout(header_box, notes_frame, content_frame):
     return main_box
 
 
-def setup_shortcuts(
-    window, notes, notes_list,
-    note_title_label, content_view,
-    search_entry, tags_label
-):
-
+def setup_shortcuts(window,app_state):
     shortcut_controller = Gtk.ShortcutController()
     shortcut_controller.set_scope(Gtk.ShortcutScope.GLOBAL)
 
@@ -84,7 +85,7 @@ def setup_shortcuts(
         Gtk.ShortcutTrigger.parse_string("<Control>n"),
         Gtk.CallbackAction.new(
             lambda widget, args: (
-                on_new_note_clicked(None, notes, notes_list),
+                on_new_note_clicked(None, app_state, window),
                 True
             )[1]
         )
@@ -94,12 +95,7 @@ def setup_shortcuts(
         Gtk.ShortcutTrigger.parse_string("<Control>e"),
         Gtk.CallbackAction.new(
             lambda widget, args: (
-                on_edit_note_clicked(
-                    None, notes_list,
-                    notes, note_title_label,
-                    content_view, search_entry,
-                    tags_label
-                ),
+                on_edit_note_clicked(None, app_state, window),
                 True
             )[1]
         )
@@ -109,14 +105,7 @@ def setup_shortcuts(
         Gtk.ShortcutTrigger.parse_string("Delete"),
         Gtk.CallbackAction.new(
             lambda widget, args: (
-                on_delete_note_clicked(
-                    None,
-                    notes_list,
-                    notes,
-                    note_title_label,
-                    content_view,
-                    update_note_content
-                ),
+                on_delete_note_clicked(None, app_state),
                 True
             )[1]
         )
@@ -125,7 +114,10 @@ def setup_shortcuts(
     search_shortcut = Gtk.Shortcut.new(
         Gtk.ShortcutTrigger.parse_string("<Control>f"),
         Gtk.CallbackAction.new(
-            lambda widget, args: search_entry.grab_focus()
+            lambda widget, args: (
+                app_state["notes_controls"][0].grab_focus(),
+                True
+            )[1]
         )
     )
 
@@ -138,54 +130,56 @@ def setup_shortcuts(
 
 
 def connect_signals(
-    notes_list, notes, content_view,
-    note_title_label, favorite_button, tags_label,
-    search_entry, edit_note_button,
-    new_note_button, delete_note_button,
-    manage_tags_button, export_pdf_button,
-    backup_button, restore_button, window, selected_tags
-):
+    new_note_button, restore_button, window, app_state
+):    
+    (
+        favorite_button, export_pdf_button,
+        edit_note_button, delete_note_button
+
+    ) = app_state["note_buttons"]
+    
+    search_entry, backup_button = app_state["notes_controls"]
+    manage_tags_button = app_state["tags_controls"][1]
+    notes_list = app_state["notes_list"]
+    update_note_content = app_state["update_note_content"]
+
     notes_list.connect(
         "row-selected", on_note_selected,
-        notes, content_view, note_title_label,
-        favorite_button, tags_label, update_note_content
+        app_state
     )
 
     favorite_button.connect(
         "toggled", on_favorite_toggled,
-        notes_list, notes, search_entry, selected_tags
+        app_state
     )
 
     search_entry.connect(
         "search-changed", on_search_changed,
-        notes, notes_list, selected_tags
+        app_state
     )
 
     edit_note_button.connect(
         "clicked", on_edit_note_clicked,
-        notes_list, notes, note_title_label,
-        content_view, search_entry, tags_label
+        app_state, window
     )
 
     new_note_button.connect(
         "clicked", on_new_note_clicked,
-        notes, notes_list
+        app_state, window
     )
 
     delete_note_button.connect(
-        "clicked", on_delete_note_clicked,
-        notes_list, notes, note_title_label,
-        content_view, update_note_content
+        "clicked", on_delete_note_clicked, app_state
     )
 
     manage_tags_button.connect(
         "clicked", on_manage_tags_clicked,
-        tags_label, notes_list, notes
+        app_state, window
     )
 
     export_pdf_button.connect(
         "clicked", on_export_pdf_clicked,
-        notes_list, notes, window, content_view
+        app_state, window
     )
 
     backup_button.connect(
@@ -197,7 +191,7 @@ def connect_signals(
     restore_button.connect(
         "clicked",
         on_restore_clicked,
-        window, notes, notes_list
+        app_state, window
     )
 
 
@@ -205,6 +199,7 @@ def on_activate(app):
     load_css()
     init_db()
     notes = get_notes()
+    visible_notes = []
 
     window = Gtk.ApplicationWindow(application=app, title="My Notes")
     window.set_default_size(800, 600)
@@ -217,7 +212,7 @@ def on_activate(app):
     new_note_button = header["new_note_button"]
     edit_note_button = header["edit_note_button"]
     delete_note_button = header["delete_note_button"]
-    header["filter_button"]
+    filter_button = header["filter_button"]
     tags_filter_box = header["tags_filter_box"]
     backup_button = header["backup_button"]
     restore_button = header["restore_button"]
@@ -226,13 +221,8 @@ def on_activate(app):
 
     notes_frame = notes_panel["notes_frame"]
     notes_list = notes_panel["notes_list"]
-
-    selected_tags = populate_tag_filters(
-        tags_filter_box,
-        search_entry,
-        notes,
-        notes_list
-    )
+    
+    selected_tags = []
 
     content_panel = create_content_panel(
         on_copy_code,
@@ -252,32 +242,51 @@ def on_activate(app):
         content_frame
     )
 
+    note_buttons = (
+        favorite_button, export_pdf_button,
+        edit_note_button, delete_note_button
+    )
+
+    notes_controls = (search_entry, backup_button)
+    tags_controls = (filter_button, manage_tags_button)
+
+    update_notes_controls(notes_controls, bool(notes))
+    update_tags_controls(
+        tags_controls,
+        bool(notes),
+        bool(get_tags())
+    )
+
+
+    app_state = {
+        "notes": notes,
+        "visible_notes": visible_notes,
+        "notes_list": notes_list,
+        "selected_tags": selected_tags,
+        "notes_controls": notes_controls,
+        "tags_controls": tags_controls,
+        "note_buttons": note_buttons,
+        "note_title_label": note_title_label,
+        "tags_label": tags_label,
+        "content_view": content_view,
+        "update_note_content": update_note_content,
+        "refresh_app_state": refresh_app_state
+    }
+    
+    populate_tag_filters(
+        tags_filter_box,
+        app_state
+    )
+
     connect_signals(
-        notes_list,
-        notes,
-        content_view,
-        note_title_label,
-        favorite_button,
-        tags_label,
-        search_entry,
-        edit_note_button,
-        new_note_button,
-        delete_note_button,
-        manage_tags_button,
-        export_pdf_button,
-        backup_button,
-        restore_button,
-        window,
-        selected_tags
+       new_note_button,
+       restore_button,
+       window, app_state
     )
 
-    populate_notes_list(notes, notes_list, notes.copy())
+    populate_notes_list(notes_list, notes.copy(), visible_notes)
     window.set_child(main_box)
-
-    setup_shortcuts(
-        window, notes, notes_list,
-        note_title_label, content_view,
-        search_entry, tags_label
-    )
+    
+    setup_shortcuts(window, app_state)
 
     window.present()

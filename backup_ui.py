@@ -1,7 +1,8 @@
 from gi.repository import Gtk, GLib
+import app_state as state
 from backup import create_backup, restore_backup
-from note_list import refresh_notes_list
 from ui_components import show_confirmation_dialog, show_info_dialog
+import window
 
 
 def show_backup_alert(window, message, detail):
@@ -11,15 +12,15 @@ def show_backup_alert(window, message, detail):
 def on_backup_file_selected(file_dialog, result, window):
     try:
         file = file_dialog.save_finish(result)
-    
+
     except GLib.Error:
         return
-    
+
     backup_path = file.get_path()
-    
+
     try:
         create_backup(backup_path)
-    
+
     except Exception as error:
         show_backup_alert(
             window,
@@ -28,7 +29,7 @@ def on_backup_file_selected(file_dialog, result, window):
             " Verifique as permissões da pasta de destino"
         )
         return
-    
+
     show_backup_alert(
         window,
         "Backup criado",
@@ -38,17 +39,17 @@ def on_backup_file_selected(file_dialog, result, window):
 
 def on_restore_confirmation(response, user_data):
     if response == 1:
-        window, notes, notes_list, backup_path = user_data
-        
+        app_state, window, backup_path = user_data
+
         try:
             success = restore_backup(backup_path)
         except Exception as error:
             print(f"Erro ao restaurar backup: {error}")
             success = False
-        
+
         if success:
-            refresh_notes_list(notes, notes_list)
-            
+            state.refresh_app_state(app_state)
+
             show_backup_alert(
                 window,
                 "Backup restaurado",
@@ -61,8 +62,8 @@ def on_restore_confirmation(response, user_data):
                 "Não foi possível restaurar o backup. Verifique se"
                 " o ficheiro é válido e se tem permissões de acesso."
             )
-            
-        
+
+
 
 
 def on_restore_file_selected(file_dialog, result, user_data):
@@ -70,11 +71,11 @@ def on_restore_file_selected(file_dialog, result, user_data):
         file = file_dialog.open_finish(result)
     except GLib.Error:
         return
-    
+
     backup_path = file.get_path()
-    
+
     show_confirmation_dialog(
-        user_data[0],
+        user_data[1],
         "Restaurar backup?",
         "Os dados atuais serão substituídos pelos dados do backup."
         " Será criada automaticamente uma cópia de segurança dos dados atuais.",
@@ -99,12 +100,12 @@ def on_backup_clicked(button, window):
     )
 
 
-def on_restore_clicked(button, window, notes, notes_list):
+def on_restore_clicked(button, app_state, window):
     file_dialog = Gtk.FileDialog(title="Selecionar backup")
-    
+
     file_dialog.open(
         window,
         None,
         on_restore_file_selected,
-        (window, notes, notes_list)
+        (app_state, window)
     )
