@@ -141,7 +141,6 @@ def connect_signals(
     search_entry, backup_button = app_state["notes_controls"]
     manage_tags_button = app_state["tags_controls"][1]
     notes_list = app_state["notes_list"]
-    update_note_content = app_state["update_note_content"]
 
     notes_list.connect(
         "row-selected", on_note_selected,
@@ -272,6 +271,8 @@ def on_activate(app):
         "update_note_content": update_note_content,
         "refresh_app_state": refresh_app_state
     }
+    
+    update_note_content(app_state["content_view"], "")
     
     populate_tag_filters(
         tags_filter_box,
