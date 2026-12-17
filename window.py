@@ -18,6 +18,7 @@ from markdown_view import (
     update_note_content,
 )
 from note_list import (
+    on_delete_all_clicked,
     on_delete_note_clicked,
     on_favorite_toggled,
     on_note_selected,
@@ -138,7 +139,7 @@ def connect_signals(
 
     ) = app_state["note_buttons"]
     
-    search_entry, backup_button = app_state["notes_controls"]
+    search_entry, backup_button, delete_all_button = app_state["notes_controls"]
     manage_tags_button = app_state["tags_controls"][1]
     notes_list = app_state["notes_list"]
 
@@ -192,6 +193,12 @@ def connect_signals(
         on_restore_clicked,
         app_state, window
     )
+    
+    delete_all_button.connect(
+        "clicked",
+        on_delete_all_clicked,
+        app_state
+    )
 
 
 def on_activate(app):
@@ -215,6 +222,7 @@ def on_activate(app):
     tags_filter_box = header["tags_filter_box"]
     backup_button = header["backup_button"]
     restore_button = header["restore_button"]
+    delete_all_button = header["delete_all_button"]
 
     notes_panel = create_notes_panel()
 
@@ -246,7 +254,7 @@ def on_activate(app):
         edit_note_button, delete_note_button
     )
 
-    notes_controls = (search_entry, backup_button)
+    notes_controls = (search_entry, backup_button, delete_all_button)
     tags_controls = (filter_button, manage_tags_button)
 
     update_notes_controls(notes_controls, bool(notes))
@@ -269,7 +277,8 @@ def on_activate(app):
         "tags_label": tags_label,
         "content_view": content_view,
         "update_note_content": update_note_content,
-        "refresh_app_state": refresh_app_state
+        "refresh_app_state": refresh_app_state,
+        "delete_all_button": delete_all_button
     }
     
     update_note_content(app_state["content_view"], "")

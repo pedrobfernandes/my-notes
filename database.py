@@ -288,3 +288,14 @@ def get_note_tags(note_id):
     connection.close()
 
     return tags
+
+
+def delete_all_notes_and_tags():
+    connection = connect_db()
+    cursor = connection.cursor()
+    
+    cursor.execute("DELETE FROM notes")
+    cursor.execute("DELETE FROM tags")
+    
+    connection.commit()
+    connection.close()

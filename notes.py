@@ -10,6 +10,7 @@ from database import remove_tag_from_note as db_remove_tag_from_note
 from database import search_notes as db_search_notes
 from database import update_note as db_update_note
 from database import update_note_favorite as db_update_note_favorite
+from database import delete_all_notes_and_tags as db_delete_all_notes_and_tags
 
 
 def add_note(title, content):
@@ -93,3 +94,7 @@ def get_note_tag_ids(note_id):
         tag_ids.append(tag["id"])
 
     return tag_ids
+
+
+def delete_all_notes_and_tags():
+    db_delete_all_notes_and_tags()

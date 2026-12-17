@@ -5,6 +5,7 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import GLib, Gtk
 
 from notes import (
+    delete_all_notes_and_tags,
     delete_note,
     get_note,
     get_note_tag_ids,
@@ -217,3 +218,22 @@ def on_favorite_toggled(button, app_state):
                         row = notes_list.get_row_at_index(index)
                         notes_list.select_row(row)
                         break
+
+
+def on_delete_all_confirmation(response, app_state):
+    if response == 1:
+        delete_all_notes_and_tags()
+        app_state["refresh_app_state"](app_state)
+        
+
+
+def on_delete_all_clicked(button, app_state):
+    show_confirmation_dialog(
+        app_state["notes_list"].get_root(),
+        "Eliminar tudo?",
+        "Tem a certeza de que pretende eliminar todas as notas e tags?"
+        " Esta ação não pode ser desfeita.",
+        "Cancelar", "Eliminar tudo",
+        on_delete_all_confirmation,
+        app_state
+    )

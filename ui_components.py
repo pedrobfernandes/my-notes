@@ -141,8 +141,15 @@ def create_header():
         margin_bottom=10
     )
 
-    new_note_button = Gtk.Button(label="Nova", css_classes=["header-button"])
-    manage_tags_button = Gtk.Button(label="Gerir tags", css_classes=["header-button"], sensitive=False)
+    new_note_button = Gtk.Button(
+        label="Nova",
+        css_classes=["header-button"]
+    )
+    manage_tags_button = Gtk.Button(
+        label="Gerir tags",
+        css_classes=["header-button"],
+        sensitive=False
+    )
     edit_note_button = Gtk.Button(
         label="Editar",
         css_classes=["header-button"],
@@ -153,8 +160,19 @@ def create_header():
         css_classes=["header-button"],
         sensitive=False
     )
-    backup_button = Gtk.Button(label="Backup", css_classes=["header-button"], sensitive=False)
-    restore_button = Gtk.Button(label="Restaurar", css_classes=["header-button"])
+    backup_button = Gtk.Button(
+        label="Backup",
+        css_classes=["header-button"],
+        sensitive=False
+    )
+    restore_button = Gtk.Button(
+        label="Restaurar",
+        css_classes=["header-button"]
+    )
+    delete_all_button = Gtk.Button(
+        label="Eliminar tudo",
+        css_classes=["danger-button"]
+    )
 
     more_actions_button = Gtk.MenuButton(label="Mais ações")
 
@@ -166,9 +184,15 @@ def create_header():
     actions_popover_box.append(manage_tags_button)
     actions_popover_box.append(backup_button)
     actions_popover_box.append(restore_button)
+    actions_popover_box.append(delete_all_button)
 
 
-    for button in (manage_tags_button, backup_button, restore_button):
+    for button in (
+        manage_tags_button,
+        backup_button,
+        restore_button,
+        delete_all_button
+    ):
         button.connect(
             "clicked",
             lambda btn: actions_popover.popdown()
@@ -255,7 +279,8 @@ def create_header():
         "filter_button": filter_button,
         "tags_filter_box": tags_filter_box,
         "backup_button": backup_button,
-        "restore_button": restore_button
+        "restore_button": restore_button,
+        "delete_all_button": delete_all_button
     }
 
 
