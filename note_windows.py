@@ -115,8 +115,7 @@ def on_edit_window_close_request(
 
 def setup_edit_note_shortcuts(
     window, title_entry, content_buffer,
-    note, note_title_label, tags_label, content_label,
-    search_entry, close_state, selected_tags
+    note, app_state, close_state, selected_tags
 ):
     shortcut_controller = Gtk.ShortcutController()
 
@@ -129,11 +128,8 @@ def setup_edit_note_shortcuts(
                     title_entry,
                     content_buffer,
                     note,
-                    note_title_label,
-                    tags_label,
-                    content_label,
+                    app_state,
                     window,
-                    search_entry,
                     close_state,
                     selected_tags
                 ),
@@ -194,7 +190,7 @@ def on_save_note_clicked(
 
 def setup_new_note_shortcuts(
     window, title_entry, content_buffer,
-    notes, notes_list, selected_tags
+    app_state, selected_tags
 ):
     shortcut_controller = Gtk.ShortcutController()
 
@@ -204,7 +200,7 @@ def setup_new_note_shortcuts(
             lambda widget, args: (
                 on_save_note_clicked(
                     None, title_entry,
-                    content_buffer, notes,
+                    content_buffer, app_state,
                     window,
                     selected_tags
                 ),
@@ -285,11 +281,7 @@ def on_edit_note_clicked(
 ):
     notes_list = app_state["notes_list"]
     visible_notes = app_state["visible_notes"]
-    note_title_label = app_state["note_title_label"]
-    content_label = app_state["content_view"]
-    tags_label = app_state["tags_label"]
     tags_controls = app_state["tags_controls"]
-    search_entry = app_state["notes_controls"][0]
     
     row = notes_list.get_selected_row()
 
@@ -404,10 +396,7 @@ def on_edit_note_clicked(
                 title_entry,
                 content_buffer,
                 note,
-                note_title_label,
-                tags_label,
-                content_label,
-                search_entry,
+                app_state,
                 close_state,
                 selected_tags
             )
@@ -491,8 +480,7 @@ def on_new_note_clicked(
         new_note_window,
         title_entry,
         content_buffer,
-        notes,
-        notes_list,
+        app_state,
         selected_tags
     )
 
