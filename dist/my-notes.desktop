@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=My Notes
+Comment=Aplicação de notas e apontamentos
+Exec=my-notes
+Icon=my-notes
+Terminal=false
+Categories=Office;

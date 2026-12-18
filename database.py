@@ -2,8 +2,8 @@ import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "data" / "notes.db"
+DATA_DIR = Path.home() / ".local" / "share" / "my-notes"
+DB_PATH = DATA_DIR / "notes.db"
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 

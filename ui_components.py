@@ -23,7 +23,8 @@ def show_confirmation_dialog(
         modal=True,
         transient_for=parent,
         title="Confirmação",
-        resizable=False
+        resizable=False,
+        icon_name="my-notes"
     )
 
     dialog_box = Gtk.Box(
@@ -91,6 +92,7 @@ def show_info_dialog(parent, message, detail):
         modal=True,
         transient_for=parent,
         title="Informação",
+        icon_name="my-notes",
         resizable=False
     )
 
@@ -385,7 +387,12 @@ def create_content_panel(on_copy_code, on_decide_policy):
 
 
 def create_note_window(title, parent_window):
-    window = Gtk.Window(title=title, transient_for=parent_window, modal=True)
+    window = Gtk.Window(
+        title=title,
+        transient_for=parent_window,
+        icon_name="my-notes",
+        modal=True
+    )
     window.set_default_size(700, 400)
     
     box = Gtk.Box(

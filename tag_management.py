@@ -111,7 +111,11 @@ def on_manage_tags_clicked(button, app_state, parent_window):
     visible_notes = app_state["visible_notes"]
     tags_controls = app_state["tags_controls"]
     
-    manage_tags_window = Gtk.Window(transient_for=parent_window, modal=True)
+    manage_tags_window = Gtk.Window(
+        icon_name="my-notes",
+        transient_for=parent_window,
+        modal=True
+    )
     manage_tags_window.set_title("Gerir tags")
     manage_tags_window.set_default_size(400, 300)
 

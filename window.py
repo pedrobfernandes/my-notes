@@ -207,7 +207,11 @@ def on_activate(app):
     notes = get_notes()
     visible_notes = []
 
-    window = Gtk.ApplicationWindow(application=app, title="My Notes")
+    window = Gtk.ApplicationWindow(
+        application=app,
+        title="My Notes",
+        icon_name="my-notes"
+    )
     window.set_default_size(800, 600)
 
     header = create_header()
@@ -271,6 +275,7 @@ def on_activate(app):
         "notes_list": notes_list,
         "selected_tags": selected_tags,
         "notes_controls": notes_controls,
+        "tags_filter_box": tags_filter_box,
         "tags_controls": tags_controls,
         "note_buttons": note_buttons,
         "note_title_label": note_title_label,

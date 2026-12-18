@@ -136,3 +136,9 @@
 .manage-tags-list row {
     margin-bottom: 6px;
 }
+
+
+.danger-button {
+    font-size: 1.05em;
+    padding: 8px 14px;
+}

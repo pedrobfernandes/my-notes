@@ -2,6 +2,7 @@ from gi.repository import Gtk, GLib
 import app_state as state
 from backup import create_backup, restore_backup
 from ui_components import show_confirmation_dialog, show_info_dialog
+from tag_filter import populate_tag_filters
 import window
 
 
@@ -49,6 +50,10 @@ def on_restore_confirmation(response, user_data):
 
         if success:
             state.refresh_app_state(app_state)
+            populate_tag_filters(
+                app_state["tags_filter_box"],
+                app_state
+            )
 
             show_backup_alert(
                 window,

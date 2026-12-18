@@ -274,27 +274,6 @@ def on_save_edit_clicked(
             if tag_id in current_tag_ids:
                 remove_tag_from_note(note["id"], tag_id)
 
-
-    # ~ updated_tags = get_note_tags(note["id"])
-
-    # ~ if updated_tags:
-        # ~ tags_text = "  ".join(
-            # ~ f"#{tag['name']}" for tag in updated_tags
-        # ~ )
-
-        # ~ tags_label.set_text(tags_text)
-        # ~ tags_label.set_visible(True)
-    # ~ else:
-        # ~ tags_label.set_visible(False)
-
-
-    # ~ safe_title = GLib.markup_escape_text(title)
-    # ~ note_title_label.set_markup(
-        # ~ f"<span size='large' weight='bold'>{safe_title}</span>"
-    # ~ )
-
-    # ~ update_note_content(content_label, note["content"])
-
     search_entry.set_text("")
     refresh_app_state(app_state, note["id"])
     close_state["allow_close"] = True

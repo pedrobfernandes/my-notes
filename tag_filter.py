@@ -24,8 +24,14 @@ def on_tag_filter_toggled(check_button, tag_id, app_state):
     on_tag_filter_changed(app_state)
 
 
-def populate_tag_filters(
-    tags_filter_box, app_state):
+def populate_tag_filters(tags_filter_box, app_state):
+    child = tags_filter_box.get_first_child()
+    
+    while child is not None:
+        next_child = child.get_next_sibling()
+        tags_filter_box.remove(child)
+        child = next_child
+        
     tags = get_tags()
     selected_tags = []
     
