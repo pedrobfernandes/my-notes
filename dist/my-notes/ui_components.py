@@ -347,6 +347,11 @@ def create_content_panel(on_copy_code, on_decide_policy):
         user_content_manager=content_manager,
         hexpand=True, vexpand=True
     )
+    
+    content_view.connect(
+        "context-menu",
+        lambda *args: True
+    )
 
     content_view.connect("decide-policy", on_decide_policy)
 
