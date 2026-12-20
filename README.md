@@ -28,7 +28,7 @@ O objetivo é oferecer uma aplicação simples, prática e integrada no ambiente
 - **GTK 4** — interface gráfica.
 - **PyGObject** — integração entre Python e GTK.
 - **WebKitGTK 6.0** — apresentação do conteúdo Markdown.
-- **SQLite** — armazenamento de notas e tags.
+- **SQLite3** — armazenamento de notas e tags.
 - **markdown-it-py** — conversão de Markdown para HTML.
 - **Highlight.js** — realce de sintaxe nos blocos de código.
 
@@ -44,7 +44,7 @@ Antes de instalar a aplicação, é necessário ter as seguintes dependências d
 
 Os nomes dos pacotes podem variar consoante a distribuição Linux utilizada. Consulta os repositórios e a documentação da tua distribuição para instalar as dependências correspondentes.
 
-Os ficheiros necessários do Highlight.js já estão incluídos no projeto.
+Os ficheiros necessários do Highlight.js já estão incluídos no projeto, juntamente com a respetiva licença BSD 3-Clause.
 
 **Nota:** o instalador do My Notes não verifica nem instala dependências automaticamente. Estas devem ser instaladas antes de executar a aplicação.
 
