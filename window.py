@@ -24,6 +24,7 @@ from note_list import (
     on_note_selected,
     on_search_changed,
     populate_notes_list,
+    on_theme_toggled
 )
 from note_windows import (
     on_edit_note_clicked,
@@ -38,6 +39,7 @@ from ui_components import (
     create_header,
     create_notes_panel,
 )
+from settings import load_theme
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -78,7 +80,7 @@ def create_main_layout(header_box, notes_frame, content_frame):
     return main_box
 
 
-def setup_shortcuts(window,app_state):
+def setup_shortcuts(window, app_state):
     shortcut_controller = Gtk.ShortcutController()
     shortcut_controller.set_scope(Gtk.ShortcutScope.GLOBAL)
 
@@ -131,7 +133,8 @@ def setup_shortcuts(window,app_state):
 
 
 def connect_signals(
-    new_note_button, restore_button, window, app_state
+    new_note_button, restore_button,
+    theme_button, window, app_state
 ):    
     (
         favorite_button, export_pdf_button,
@@ -180,6 +183,12 @@ def connect_signals(
     export_pdf_button.connect(
         "clicked", on_export_pdf_clicked,
         app_state, window
+    )
+    
+    theme_button.connect(
+        "toggled",
+        on_theme_toggled,
+        app_state
     )
 
     backup_button.connect(
@@ -246,6 +255,19 @@ def on_activate(app):
     content_view = content_panel["content_view"]
     export_pdf_button = content_panel["export_pdf_button"]
     favorite_button = content_panel["favorite_button"]
+    theme_button = content_panel["theme_button"]
+    
+    theme = load_theme()
+    
+    if theme == "dark":
+        theme_button.set_label("☾")
+        theme_button.set_tooltip_text("Mudar para tema claro")
+        theme_button.set_active(True)
+    else:
+        theme_button.set_label("☀")
+        theme_button.set_tooltip_text("Mudar para tema escuro")
+        theme_button.set_active(False)
+        
 
     main_box = create_main_layout(
         header_box,
@@ -283,7 +305,8 @@ def on_activate(app):
         "content_view": content_view,
         "update_note_content": update_note_content,
         "refresh_app_state": refresh_app_state,
-        "delete_all_button": delete_all_button
+        "delete_all_button": delete_all_button,
+        "theme_button": theme_button
     }
     
     update_note_content(app_state["content_view"], "")
@@ -296,6 +319,7 @@ def on_activate(app):
     connect_signals(
        new_note_button,
        restore_button,
+       theme_button,
        window, app_state
     )
 

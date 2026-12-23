@@ -327,6 +327,7 @@ def create_content_panel(on_copy_code, on_decide_policy):
     note_title_label = Gtk.Label(
         label="Título da nota",
         xalign=0,
+        hexpand=True,
         css_classes=["content-title"]
     )
 
@@ -365,11 +366,25 @@ def create_content_panel(on_copy_code, on_decide_policy):
         css_classes=["header-button"],
         sensitive=False
     )
-
+    
+    theme_button = Gtk.ToggleButton(
+        label="☀",
+        tooltip_text="Mudar para tema escuro",
+        css_classes=["header-button"]
+    )
+    
+    note_actions_box = Gtk.Box(
+        orientation=Gtk.Orientation.HORIZONTAL,
+        spacing=10
+    )
+    
+    note_actions_box.append(favorite_button)
+    note_actions_box.append(export_pdf_button)
+    note_actions_box.append(theme_button)
+    
     note_header_box.append(note_title_label)
-    note_header_box.append(favorite_button)
-    note_header_box.append(export_pdf_button)
-
+    note_header_box.append(note_actions_box)
+    
     tags_label = Gtk.Label(
         xalign=0,
         halign=Gtk.Align.START,
@@ -387,7 +402,8 @@ def create_content_panel(on_copy_code, on_decide_policy):
         "tags_label": tags_label,
         "content_view": content_view,
         "export_pdf_button": export_pdf_button,
-        "favorite_button": favorite_button
+        "favorite_button": favorite_button,
+        "theme_button": theme_button
     }
 
 

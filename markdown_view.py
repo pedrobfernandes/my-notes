@@ -2,26 +2,53 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("WebKit", "6.0")
 
-from gi.repository import Gtk, WebKit, Gio, GLib, Gdk
+from gi.repository import WebKit, Gio, GLib, Gdk
 
 from pathlib import Path
 from markdown_utils import render_markdown
 from ui_components import show_info_dialog
+from settings import load_theme, save_theme
 
 BASE_DIR = Path(__file__).resolve().parent
-CSS_PATH = BASE_DIR / "markdown.css"
+   
+
+def get_theme_files():
+    theme = load_theme()
+    
+    if theme == "dark":
+        css_path = BASE_DIR / "markdown.css"
+        highlight_css = "github-dark.min.css"
+    else:
+        css_path = BASE_DIR / "markdown-light.css"
+        highlight_css = "github.min.css"
+    
+    return css_path, highlight_css
+
+
+def toggle_theme():
+    current_theme = load_theme()
+    
+    if current_theme == "light":
+        new_theme = "dark"
+    else:
+        new_theme = "light"
+    
+    save_theme(new_theme)
+    return new_theme
+        
 
 
 def update_note_content(content_view, content):
     html_content = render_markdown(content)
+    css_path, highlight_css = get_theme_files()
 
     html = f"""
     <!DOCTYPE html>
     <html lang="pt">
         <head>
             <meta charset="UTF-8">
-            <link rel="stylesheet" href="{CSS_PATH.name}">
-            <link rel="stylesheet" href="assets/highlight/github-dark.min.css">
+            <link rel="stylesheet" href="{css_path.name}">
+            <link rel="stylesheet" href="assets/highlight/{highlight_css}">
         </head>
         <body>
             {html_content}
@@ -60,7 +87,7 @@ def update_note_content(content_view, content):
 
     content_view.load_html(
         html,
-        CSS_PATH.parent.as_uri() + "/"
+        css_path.parent.as_uri() + "/"
     )
 
 

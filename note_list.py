@@ -16,7 +16,28 @@ from notes import (
 )
 
 from ui_components import show_confirmation_dialog
+from markdown_view import toggle_theme
 
+
+def on_theme_toggled(button, app_state):
+    new_theme = toggle_theme()
+    
+    if new_theme == "dark":
+        button.set_label("☾")
+        button.set_tooltip_text("Mudar para tema claro")
+    else:
+        button.set_label("☀")
+        button.set_tooltip_text("Mudar para tema escuro")
+    
+    notes_list = app_state["notes_list"]
+    selected_row = notes_list.get_selected_row()
+    
+    on_note_selected(
+        notes_list,
+        selected_row,
+        app_state
+    )
+        
 
 def populate_notes_list(notes_list, note_results, visible_notes):
     visible_notes.clear()
@@ -114,7 +135,6 @@ def on_note_selected(
 
 
 def on_search_changed(search_entry, app_state):
-    notes = app_state["notes"]
     notes_list = app_state["notes_list"]
     selected_tags = app_state["selected_tags"]
     visible_notes = app_state["visible_notes"]
@@ -191,7 +211,6 @@ def on_delete_confirmation(response, user_data):
 
 def on_favorite_toggled(button, app_state):
     notes_list = app_state["notes_list"]
-    notes = app_state["notes"]
     visible_notes = app_state["visible_notes"]
     search_entry = app_state["notes_controls"][0]
     selected_tags = app_state["selected_tags"]
