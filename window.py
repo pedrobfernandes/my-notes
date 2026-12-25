@@ -66,13 +66,15 @@ def create_main_layout(header_box, notes_frame, content_frame):
         spacing=10
     )
 
-    body_box = Gtk.Box(
+    body_box = Gtk.Paned(
         orientation=Gtk.Orientation.HORIZONTAL,
-        spacing=10, vexpand=True
+        vexpand=True, wide_handle=True,
+        position=230,
     )
 
-    body_box.append(notes_frame)
-    body_box.append(content_frame)
+    body_box.set_start_child(notes_frame)
+    body_box.set_end_child(content_frame)
+    body_box.set_shrink_start_child(False)
 
     main_box.append(header_box)
     main_box.append(body_box)
