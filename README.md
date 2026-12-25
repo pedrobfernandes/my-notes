@@ -11,6 +11,7 @@ O objetivo é oferecer uma aplicação simples, prática e integrada no ambiente
 - Criar, editar e eliminar notas.
 - Escrever notas utilizando Markdown.
 - Alternar entre o modo de edição e a pré-visualização.
+- Tema claro e escuro — permite alternar entre temas na área de visualização das notas, guardando a preferência para as próximas utilizações.
 - Organizar notas através de tags.
 - Pesquisar notas pelo título.
 - Filtrar notas por tags.
