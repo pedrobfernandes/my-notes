@@ -2,7 +2,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 
-from gi.repository import GLib, Gtk
+from gi.repository import GLib, Gtk, Pango
 
 from notes import (
     delete_all_notes_and_tags,
@@ -58,7 +58,11 @@ def populate_notes_list(notes_list, note_results, visible_notes):
             spacing=8
         )
 
-        note_label = Gtk.Label(label=note["title"], xalign=0, css_classes=["note-title"])
+        note_label = Gtk.Label(
+            label=note["title"], xalign=0,
+            css_classes=["note-title"],
+            ellipsize=Pango.EllipsizeMode.END
+        )
 
         favorite_label = Gtk.Label(
             label="★" if note["is_favorite"] else ""

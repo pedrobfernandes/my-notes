@@ -3,7 +3,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 gi.require_version("WebKit", "6.0")
 
-from gi.repository import Gtk, Gdk, WebKit
+from gi.repository import Gtk, Gdk, WebKit, Pango
 
 
 def on_key_pressed(controller, keyval, keycode, state, dialog):
@@ -328,6 +328,7 @@ def create_content_panel(on_copy_code, on_decide_policy):
         label="Título da nota",
         xalign=0,
         hexpand=True,
+        ellipsize=Pango.EllipsizeMode.END,
         css_classes=["content-title"]
     )
 
