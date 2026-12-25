@@ -6,6 +6,24 @@ A aplicação permite escrever notas em Markdown, organizá-las através de tags
 
 O objetivo é oferecer uma aplicação simples, prática e integrada no ambiente de trabalho Linux com GTK.
 
+## 📸 Screenshots
+
+### Janela principal
+
+![Janela principal](screenshots/img-01.png)
+
+### Editar
+
+![Edição](screenshots/img-04.png)
+
+### Gerir etiquetas
+
+![Gerir etiquetas](screenshots/img-06.png)
+
+### Tema escuro
+
+![Tema escuro](screenshots/img-02.png)
+
 ## Funcionalidades
 
 - Criar, editar e eliminar notas.
