@@ -22,6 +22,7 @@ from notes import (
     remove_tag_from_note
 )
 
+from database import add_tag
 from tag_management import on_add_tag_clicked
 from app_state import refresh_app_state
 from markdown_view import (
@@ -182,9 +183,18 @@ def on_save_note_clicked(
     if note is not None:
         for tag in selected_tags:
             if tag["check"].get_active():
-                add_tag_to_note(note["id"], tag["id"])
+                tag_id = tag["id"]
+                
+                if tag_id is None:
+                    tag_id = add_tag(tag["name"])
+                    
+                add_tag_to_note(note["id"], tag_id)
 
         refresh_app_state(app_state, note["id"])
+        app_state["populate_tag_filters"](
+            app_state["tags_filter_box"],
+            app_state
+        )
         new_note_window.close()
 
 
@@ -263,6 +273,9 @@ def on_save_edit_clicked(
         tag_id = tag["id"]
 
         if tag["check"].get_active():
+            if tag_id is None:
+                tag_id = add_tag(tag["name"])
+                
             if tag_id not in current_tag_ids:
                 add_tag_to_note(note["id"], tag_id)
 
@@ -272,6 +285,12 @@ def on_save_edit_clicked(
 
     search_entry.set_text("")
     refresh_app_state(app_state, note["id"])
+    
+    app_state["populate_tag_filters"](
+        app_state["tags_filter_box"],
+        app_state
+    )
+    
     close_state["allow_close"] = True
     edit_note_window.close()
 

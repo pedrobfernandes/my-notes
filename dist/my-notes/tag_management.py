@@ -22,30 +22,21 @@ def on_add_tag_clicked(
     name = new_tag_entry.get_text().strip()
 
     if name:
-        tag_id = add_tag(name)
-        
-        if tag_id is not None:
-            update_tags_controls(
-                tags_controls,
-                bool(notes),
-                True
-            )
-            
-
         tag_exists = False
 
         for tag in selected_tags:
-            if tag["id"] == tag_id:
+            if tag["name"].casefold() == name.casefold():
                 tag_exists = True
                 tag["check"].set_active(True)
 
-        if not tag_exists:
+        if tag_exists == False:
             tag_check = Gtk.CheckButton(label=name)
             tag_check.set_active(True)
             tags_box.append(tag_check)
 
             selected_tags.append({
-                "id": tag_id,
+                "id": None,
+                "name": name,
                 "check": tag_check
             })
 
@@ -57,11 +48,17 @@ def on_delete_tag_confirmation(response, user_data):
         (
             tag, tags_list, tag_box,
             tags_label, notes_list, notes,
-            visible_notes, tags_controls
+            visible_notes, tags_controls,
+            app_state
 
         ) = user_data
 
         delete_tag(tag["id"])
+        
+        app_state["populate_tag_filters"](
+            app_state["tags_filter_box"],
+            app_state
+        )
         
         update_tags_controls(
             tags_controls,
@@ -91,7 +88,10 @@ def on_delete_tag_confirmation(response, user_data):
 
 
 def on_delete_tag_clicked(
-    button, tag, tags_list, tag_box, tags_label, notes_list, notes, visible_notes, tags_controls
+    button, tag, tags_list,
+    tag_box, tags_label, notes_list,
+    notes, visible_notes, tags_controls,
+    app_state
 ):
     show_confirmation_dialog(
         button.get_root(),
@@ -100,7 +100,12 @@ def on_delete_tag_clicked(
         "Cancelar",
         "Eliminar",
         on_delete_tag_confirmation,
-        (tag, tags_list, tag_box, tags_label, notes_list, notes, visible_notes, tags_controls)
+        (
+            tag, tags_list, tag_box,
+            tags_label, notes_list,
+            notes, visible_notes,
+            tags_controls, app_state
+        )
     )
 
 
@@ -164,6 +169,7 @@ def on_manage_tags_clicked(button, app_state, parent_window):
             notes,
             visible_notes,
             tags_controls,
+            app_state
         )
 
         tag_box.append(tag_label)
