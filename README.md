@@ -28,6 +28,7 @@ O objetivo é oferecer uma aplicação simples, prática e integrada no ambiente
 
 - Criar, editar e eliminar notas.
 - Escrever notas utilizando Markdown.
+- Acesso à documentação de Markdown do GitHub diretamente a partir das janelas de criação e edição de notas.
 - Alternar entre o modo de edição e a pré-visualização.
 - Tema claro e escuro — permite alternar entre temas na área de visualização das notas, guardando a preferência para as próximas utilizações.
 - Organizar notas através de tags.
@@ -57,11 +58,19 @@ Antes de instalar a aplicação, é necessário ter as seguintes dependências d
 
 - Python 3.
 - GTK 4.
-- PyGObject com suporte a GTK 4.
+- PyGObject — integração entre Python e GTK. com suporte a GTK 4.
 - WebKitGTK 6.0.
 - markdown-it-py.
 
 Os nomes dos pacotes podem variar consoante a distribuição Linux utilizada. Consulta os repositórios e a documentação da tua distribuição para instalar as dependências correspondentes.
+
+O markdown-it-py é uma dependência Python e pode ser instalado através do pip, caso ainda não esteja disponível no ambiente Python utilizado pela aplicação:
+
+```bash
+pip install markdown-it-py
+```
+
+Em algumas distribuições Linux, poderá ser necessário utilizar o ambiente Python do sistema ou um ambiente virtual, dependendo das políticas de gestão de pacotes da distribuição.
 
 Os ficheiros necessários do Highlight.js já estão incluídos no projeto, juntamente com a respetiva licença BSD 3-Clause.
 
@@ -131,6 +140,8 @@ A aplicação disponibiliza uma pré-visualização do conteúdo formatado, incl
 
 Os blocos de código incluem realce de sintaxe e uma opção para copiar o respetivo conteúdo.
 
+Está também disponível um botão de ajuda que abre a documentação de Markdown do GitHub no navegador predefinido do sistema.
+
 ### Favoritos
 
 As notas podem ser marcadas como favoritas. Estas aparecem no início da lista, antes das restantes notas.
@@ -188,6 +199,7 @@ O My Notes foi desenvolvido e testado em:
 - MX Linux 25.3 (Ambiente XFCE).
 - Python 3.13.5.
 - GTK 4.18.6.
+- PyGObject 3.50.0
 - WebKitGTK 6.0.
 
 A aplicação destina-se a ambientes Linux com suporte para GTK 4 e WebKitGTK 6.0.
