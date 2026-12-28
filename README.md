@@ -31,6 +31,7 @@ O objetivo é oferecer uma aplicação simples, prática e integrada no ambiente
 - Acesso à documentação de Markdown do GitHub diretamente a partir das janelas de criação e edição de notas.
 - Alternar entre o modo de edição e a pré-visualização.
 - Tema claro e escuro — permite alternar entre temas na área de visualização das notas, guardando a preferência para as próximas utilizações.
+- **Suporte a dois idiomas** — Interface disponível em português e inglês, com deteção automática do idioma através da variável de ambiente `LANG`.
 - Organizar notas através de tags.
 - Pesquisar notas pelo título.
 - Filtrar notas por tags.
