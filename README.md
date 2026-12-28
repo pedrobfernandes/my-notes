@@ -1,205 +1,210 @@
 # My Notes
 
-**My Notes** é uma aplicação desktop para Linux, desenvolvida em Python e GTK 4, destinada à criação e organização de notas e how-tos.
+🌍 Read this in other languages:
 
-A aplicação permite escrever notas em Markdown, organizá-las através de tags, marcar favoritas, pesquisar, visualizar o conteúdo formatado e exportar notas para PDF.
+- 🇵🇹 Portuguese: [README.pt.md](README.pt.md)
 
-O objetivo é oferecer uma aplicação simples, prática e integrada no ambiente de trabalho Linux com GTK.
+**My Notes** is a desktop application for Linux, developed in Python and GTK 4, designed for creating and organizing notes and how-to guides.
 
-## 📸 Screenshots
+The application allows you to write notes in Markdown, organize them using tags, mark them as favorites, search, preview formatted content and export notes to PDF.
 
-### Janela principal
+The goal is to provide a simple, practical application that integrates naturally into the Linux desktop environment using GTK.
 
-![Janela principal](screenshots/img-01.png)
+## Screenshots
 
-### Editar
+### Main window
 
-![Edição](screenshots/img-04.png)
+![Main window](screenshots/img-01.png)
 
-### Gerir etiquetas
+### Editing a note
 
-![Gerir etiquetas](screenshots/img-06.png)
+![Editing a note](screenshots/img-04.png)
 
-### Tema escuro
+### Managing tags
 
-![Tema escuro](screenshots/img-02.png)
+![Managing tags](screenshots/img-06.png)
 
-## Funcionalidades
+### Dark theme
 
-- Criar, editar e eliminar notas.
-- Escrever notas utilizando Markdown.
-- Acesso à documentação de Markdown do GitHub diretamente a partir das janelas de criação e edição de notas.
-- Alternar entre o modo de edição e a pré-visualização.
-- Tema claro e escuro — permite alternar entre temas na área de visualização das notas, guardando a preferência para as próximas utilizações.
-- Organizar notas através de tags.
-- Pesquisar notas pelo título.
-- Filtrar notas por tags.
-- Marcar notas como favoritas.
-- Exportar notas para PDF.
-- Criar backups da base de dados.
-- Restaurar notas e tags a partir de backups.
-- Eliminar todas as notas e tags.
-- Realçar automaticamente blocos de código.
-- Atalhos de teclado para operações comuns.
+![Dark theme](screenshots/img-02.png)
 
-## Tecnologias utilizadas
+## Features
 
-- **Python 3** — linguagem de programação.
-- **GTK 4** — interface gráfica.
-- **PyGObject** — integração entre Python e GTK.
-- **WebKitGTK 6.0** — apresentação do conteúdo Markdown.
-- **SQLite3** — armazenamento de notas e tags.
-- **markdown-it-py** — conversão de Markdown para HTML.
-- **Highlight.js** — realce de sintaxe nos blocos de código.
+- Create, edit and delete notes.
+- Write notes using Markdown.
+- Access GitHub's Markdown documentation directly from the note creation and editing windows.
+- Switch between editing mode and preview mode.
+- Light and dark themes — switch between themes in the note preview area, with the selected preference saved for future sessions.
+- **Two-language support** — Interface available in Portuguese and English, with automatic language detection through the `LANG` environment variable.
+- Organize notes using tags.
+- Search notes by title.
+- Filter notes by tags.
+- Mark notes as favorites.
+- Export notes to PDF.
+- Create database backups.
+- Restore notes and tags from backups.
+- Delete all notes and tags.
+- Automatic syntax highlighting for code blocks.
+- Keyboard shortcuts for common operations.
 
-## Dependências
+## Technologies Used
 
-Antes de instalar a aplicação, é necessário ter as seguintes dependências disponíveis no sistema:
+- **Python 3** — programming language.
+- **GTK 4** — graphical user interface.
+- **PyGObject** — Python bindings for GTK.
+- **WebKitGTK 6.0** — Markdown content rendering.
+- **SQLite3** — notes and tags storage.
+- **markdown-it-py** — Markdown-to-HTML conversion.
+- **Highlight.js** — syntax highlighting for code blocks.
+
+## Dependencies
+
+Before installing the application, the following dependencies must be available on your system:
 
 - Python 3.
 - GTK 4.
-- PyGObject — integração entre Python e GTK. com suporte a GTK 4.
+- PyGObject — Python bindings for GTK 4.
 - WebKitGTK 6.0.
 - markdown-it-py.
 
-Os nomes dos pacotes podem variar consoante a distribuição Linux utilizada. Consulta os repositórios e a documentação da tua distribuição para instalar as dependências correspondentes.
+Package names may vary depending on the Linux distribution you are using. Refer to your distribution's repositories and documentation to install the appropriate packages.
 
-O markdown-it-py é uma dependência Python e pode ser instalado através do pip, caso ainda não esteja disponível no ambiente Python utilizado pela aplicação:
+markdown-it-py is a Python dependency and can be installed using pip if it is not already available in the Python environment used by the application:
 
 ```bash
 pip install markdown-it-py
 ```
 
-Em algumas distribuições Linux, poderá ser necessário utilizar o ambiente Python do sistema ou um ambiente virtual, dependendo das políticas de gestão de pacotes da distribuição.
+On some Linux distributions, you may need to use the system Python environment or a virtual environment, depending on the distribution's package management policies.
 
-Os ficheiros necessários do Highlight.js já estão incluídos no projeto, juntamente com a respetiva licença BSD 3-Clause.
+The required Highlight.js files are already included in the project, along with their BSD 3-Clause license.
 
-**Nota:** o instalador do My Notes não verifica nem instala dependências automaticamente. Estas devem ser instaladas antes de executar a aplicação.
+**Note:** The My Notes installer does not automatically check for or install dependencies. They must be installed before running the application.
 
-## Instalação
+## Installation
 
-O My Notes foi preparado para ser instalado no diretório pessoal do utilizador, sem necessidade de permissões de administrador (`root`).
+My Notes is designed to be installed in the user's home directory, without requiring administrator (`root`) privileges.
 
-1. Obtém o código do projeto através do GitHub.
-2. Abre um terminal e entra na pasta `dist`:
+1. Download the project source code from GitHub.
+2. Open a terminal and navigate to the `dist` directory:
 
 ```bash
 cd my-notes/dist
 ```
 
-3. Torna o instalador executável:
+3. Make the installer executable:
 
 ```bash
 chmod +x install.sh
 ```
 
-4. Executa a instalação:
+4. Run the installation:
 
 ```bash
 ./install.sh
 ```
 
-O instalador prepara automaticamente os ficheiros e os atalhos necessários.
+The installer automatically sets up the required files and application shortcuts.
 
-### Localização dos ficheiros
+### File Locations
 
-A aplicação é instalada nos seguintes diretórios:
+The application is installed in the following directories:
 
-| Conteúdo | Localização |
+| Content | Location |
 |---|---|
-| Ficheiros da aplicação | `~/.local/share/my-notes-app/` |
-| Dados e base de dados | `~/.local/share/my-notes/` |
-| Lançador | `~/.local/bin/my-notes` |
-| Desinstalador | `~/.local/bin/uninstall-my-notes` |
-| Atalho de aplicações | `~/.local/share/applications/` |
-| Ícone | `~/.local/share/icons/hicolor/256x256/apps/` |
+| Application files | `~/.local/share/my-notes-app/` |
+| Data and database | `~/.local/share/my-notes/` |
+| Launcher | `~/.local/bin/my-notes` |
+| Uninstaller | `~/.local/bin/uninstall-my-notes` |
+| Application shortcut | `~/.local/share/applications/` |
+| Icon | `~/.local/share/icons/hicolor/256x256/apps/` |
 
-Depois da instalação, o My Notes fica disponível no menu de aplicações do ambiente de trabalho.
+After installation, My Notes is available in your desktop environment's application menu.
 
-Também pode ser iniciado através do terminal:
+It can also be launched from the terminal:
 
 ```bash
 my-notes
 ```
 
-## Utilização
+## Usage
 
-A interface principal disponibiliza as operações mais comuns:
+The main interface provides access to the most common operations:
 
-- **Nova:** cria uma nota.
-- **Editar:** abre a nota selecionada para edição.
-- **Eliminar:** elimina a nota selecionada.
-- **Filtrar:** permite filtrar notas através das tags.
-- **Mais ações:** disponibiliza a gestão de tags, backup, restauro e eliminação de todas as notas.
+- **New:** creates a note.
+- **Edit:** opens the selected note for editing.
+- **Delete:** deletes the selected note.
+- **Filter:** allows you to filter notes using tags.
+- **More actions:** provides access to tag management, backup, restore and delete all notes.
 
 ### Markdown
 
-As notas podem ser escritas utilizando a sintaxe Markdown.
+Notes can be written using Markdown syntax.
 
-A aplicação disponibiliza uma pré-visualização do conteúdo formatado, incluindo tabelas, listas, ligações, blocos de código e outros elementos Markdown.
+The application provides a preview of the formatted content, including tables, lists, links, code blocks and other Markdown elements.
 
-Os blocos de código incluem realce de sintaxe e uma opção para copiar o respetivo conteúdo.
+Code blocks include syntax highlighting and an option to copy their contents.
 
-Está também disponível um botão de ajuda que abre a documentação de Markdown do GitHub no navegador predefinido do sistema.
+A help button is also available, opening GitHub's Markdown documentation in the system's default web browser.
 
-### Favoritos
+### Favorites
 
-As notas podem ser marcadas como favoritas. Estas aparecem no início da lista, antes das restantes notas.
+Notes can be marked as favorites. Favorite notes appear at the top of the list, before all other notes.
 
-### Exportação para PDF
+### PDF Export
 
-É possível exportar a nota selecionada para PDF através da opção **Exportar PDF**.
+The selected note can be exported to PDF using the **Export PDF** option.
 
-### Backup e restauro
+### Backup and Restore
 
-A aplicação permite criar backups da base de dados num ficheiro ZIP.
+The application allows you to create database backups in ZIP files.
 
-Durante o restauro, é criado automaticamente um backup de segurança da base de dados existente antes da substituição dos dados.
+During the restore process, a backup of the existing database is automatically created before the data is replaced.
 
-## Armazenamento dos dados
+## Data Storage
 
-As notas e as tags são armazenadas localmente numa base de dados SQLite.
+Notes and tags are stored locally in an SQLite database.
 
-A localização dos dados é:
+The data is stored in:
 
 ```text
 ~/.local/share/my-notes/
 ```
 
-Os dados são independentes dos ficheiros da aplicação.
+User data is independent of the application files.
 
-Isto significa que desinstalar o My Notes não elimina as notas nem os backups existentes.
+This means that uninstalling My Notes does not delete existing notes or backups.
 
-## Desinstalação
+## Uninstallation
 
-Para desinstalar o My Notes, executa no terminal:
+To uninstall My Notes, run the following command in the terminal:
 
 ```bash
 uninstall-my-notes
 ```
 
-O desinstalador remove os ficheiros da aplicação, os atalhos e o ícone.
+The uninstaller removes the application files, shortcuts and icon.
 
-**As notas e os backups são preservados**, mesmo depois da desinstalação.
+**Notes and backups are preserved**, even after uninstallation.
 
-Se voltares a instalar a aplicação, os dados existentes continuam disponíveis.
+If you install the application again, your existing data will still be available.
 
-## Desenvolvimento
+## Development
 
-O código-fonte está organizado em módulos Python, separando a interface gráfica, a gestão das notas, a base de dados, os backups, a apresentação Markdown e outras funcionalidades.
+The source code is organized into Python modules, separating the graphical interface, note management, database, backups, Markdown rendering and other features.
 
-A estrutura permite desenvolver e melhorar a aplicação de forma modular, sem concentrar toda a lógica num único ficheiro.
+This structure allows the application to be developed and improved modularly, without concentrating all the logic in a single file.
 
-A pasta `dist/` contém os ficheiros preparados para distribuição e instalação.
+The `dist/` directory contains the files prepared for distribution and installation.
 
-## Ambiente de desenvolvimento
+## Development Environment
 
-O My Notes foi desenvolvido e testado em:
+My Notes was developed and tested on:
 
-- MX Linux 25.3 (Ambiente XFCE).
+- MX Linux 25.3 (XFCE desktop environment).
 - Python 3.13.5.
 - GTK 4.18.6.
-- PyGObject 3.50.0
+- PyGObject 3.50.0.
 - WebKitGTK 6.0.
 
-A aplicação destina-se a ambientes Linux com suporte para GTK 4 e WebKitGTK 6.0.
+The application is intended for Linux environments with support for GTK 4 and WebKitGTK 6.0.
