@@ -518,6 +518,7 @@ def create_note_tags(
 
         selected_tags.append({
             "id": tag["id"],
+            "name": tag["name"],
             "check": tag_check
         })
 

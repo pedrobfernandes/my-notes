@@ -306,6 +306,7 @@ def on_activate(app):
         "tags_label": tags_label,
         "content_view": content_view,
         "update_note_content": update_note_content,
+        "populate_tag_filters": populate_tag_filters,
         "refresh_app_state": refresh_app_state,
         "delete_all_button": delete_all_button,
         "theme_button": theme_button
