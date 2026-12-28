@@ -15,6 +15,7 @@ from notes import (
     update_note_favorite,
 )
 
+from i18n import t
 from ui_components import show_confirmation_dialog
 from markdown_view import toggle_theme
 
@@ -24,10 +25,10 @@ def on_theme_toggled(button, app_state):
     
     if new_theme == "dark":
         button.set_label("☾")
-        button.set_tooltip_text("Mudar para tema claro")
+        button.set_tooltip_text(t("TOOLTIP_LIGHT_THEME"))
     else:
         button.set_label("☀")
-        button.set_tooltip_text("Mudar para tema escuro")
+        button.set_tooltip_text(t("TOOLTIP_DARK_THEME"))
     
     notes_list = app_state["notes_list"]
     selected_row = notes_list.get_selected_row()
@@ -182,9 +183,10 @@ def on_delete_note_clicked(button, app_state):
 
     show_confirmation_dialog(
         notes_list.get_root(),
-        "Eliminar nota?",
-        "Tem a certeza que pretende eliminar esta nota?",
-        "Cancelar", "Eliminar",
+        t("CONFIRM_DELETE_NOTE"),
+        t("CONFIRM_DELETE_NOTE_DETAIL"),
+        t("BTN_CANCEL"),
+        t("BTN_DELETE"),
         on_delete_confirmation,(
             app_state, row, index,
             app_state["refresh_app_state"]
@@ -253,10 +255,10 @@ def on_delete_all_confirmation(response, app_state):
 def on_delete_all_clicked(button, app_state):
     show_confirmation_dialog(
         app_state["notes_list"].get_root(),
-        "Eliminar tudo?",
-        "Tem a certeza de que pretende eliminar todas as notas e tags?"
-        " Esta ação não pode ser desfeita.",
-        "Cancelar", "Eliminar tudo",
+        t("CONFIRM_DELETE_ALL"),
+        t("CONFIRM_DELETE_ALL_DETAIL"),
+        t("BTN_CANCEL"),
+        t("BTN_DELETE_ALL"),
         on_delete_all_confirmation,
         app_state
     )

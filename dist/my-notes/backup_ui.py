@@ -4,38 +4,36 @@ from backup import create_backup, restore_backup
 from ui_components import show_confirmation_dialog, show_info_dialog
 from tag_filter import populate_tag_filters
 import window
+from i18n import t
 
 
 def show_backup_alert(window, message, detail):
     show_info_dialog(window, message, detail)
 
 
-def on_backup_file_selected(file_dialog, result, window):
-    try:
-        file = file_dialog.save_finish(result)
+def on_backup_file_selected(file_dialog, response, window):
+    file_dialog.destroy()
+    if response == Gtk.ResponseType.ACCEPT:
+        file = file_dialog.get_file()
+        
+        backup_path = file.get_path()
 
-    except GLib.Error:
-        return
+        try:
+            create_backup(backup_path)
 
-    backup_path = file.get_path()
+        except Exception as error:
+            show_backup_alert(
+                window,
+                t("ERROR_CREATE_BACKUP"),
+                t("BACKUP_CREATE_FAILED")
+            )
+            return
 
-    try:
-        create_backup(backup_path)
-
-    except Exception as error:
         show_backup_alert(
             window,
-            "Erro ao criar backup",
-            "Não foi possível guardar o backup."
-            " Verifique as permissões da pasta de destino"
+            t("BACKUP_CREATED"),
+            t("BACKUP_CREATE_SUCCESS")
         )
-        return
-
-    show_backup_alert(
-        window,
-        "Backup criado",
-        "O backup foi criado com sucesso."
-    )
 
 
 def on_restore_confirmation(response, user_data):
@@ -57,60 +55,86 @@ def on_restore_confirmation(response, user_data):
 
             show_backup_alert(
                 window,
-                "Backup restaurado",
-                "Os dados foram restaurados com sucesso."
+                t("BACKUP_RESTORED"),
+                t("BACKUP_RESTORE_SUCCESS")
             )
         else:
             show_backup_alert(
                 window,
-                "Erro ao restaurar backup",
-                "Não foi possível restaurar o backup. Verifique se"
-                " o ficheiro é válido e se tem permissões de acesso."
+                t("ERROR_RESTORE_BACKUP"),
+                t("BACKUP_RESTORE_FAILED")
             )
 
 
 
 
-def on_restore_file_selected(file_dialog, result, user_data):
-    try:
-        file = file_dialog.open_finish(result)
-    except GLib.Error:
-        return
+def on_restore_file_selected(file_dialog, response, user_data):
+    file_dialog.destroy()
+    if response == Gtk.ResponseType.ACCEPT:
+        file = file_dialog.get_file()
+        backup_path = file.get_path()
+        
 
-    backup_path = file.get_path()
-
-    show_confirmation_dialog(
-        user_data[1],
-        "Restaurar backup?",
-        "Os dados atuais serão substituídos pelos dados do backup."
-        " Será criada automaticamente uma cópia de segurança dos dados atuais.",
-        "Cancelar",
-        "Restaurar",
-        on_restore_confirmation,
-        (*user_data, backup_path)
-    )
+        show_confirmation_dialog(
+            user_data[1],
+            t("CONFIRM_RESTORE_BACKUP"),
+            t("CONFIRM_RESTORE_DETAIL"),
+            t("BTN_CANCEL"),
+            t("BTN_RESTORE"),
+            on_restore_confirmation,
+            (*user_data, backup_path)
+        )
 
 
 def on_backup_clicked(button, window):
-    file_dialog = Gtk.FileDialog(
-        title="Guardar backup",
-        initial_name="my-notes-backup.zip"
+    file_dialog = Gtk.FileChooserDialog(
+        title=t("FILE_SAVE_BACKUP"),
+        transient_for=window,
+        action=Gtk.FileChooserAction.SAVE
     )
-
-    file_dialog.save(
-        window,
-        None,
+    
+    file_dialog.add_button(
+        t("BTN_CANCEL"),
+        Gtk.ResponseType.CANCEL
+    ).add_css_class("file-dialog-button")
+    
+    file_dialog.add_button(
+        t("BTN_SAVE"),
+        Gtk.ResponseType.ACCEPT
+    ).add_css_class("file-dialog-button")
+    
+    file_dialog.set_current_name("my-notes-backup.zip")
+    
+    file_dialog.connect(
+        "response",
         on_backup_file_selected,
         window
     )
+    
+    file_dialog.present()
 
 
 def on_restore_clicked(button, app_state, window):
-    file_dialog = Gtk.FileDialog(title="Selecionar backup")
+    file_dialog = Gtk.FileChooserDialog(
+        title=t("FILE_SELECT_BACKUP"),
+        transient_for=window,
+        action=Gtk.FileChooserAction.OPEN
+    )
 
-    file_dialog.open(
-        window,
-        None,
+    file_dialog.add_button(
+        t("BTN_CANCEL"),
+        Gtk.ResponseType.CANCEL
+    ).add_css_class("file-dialog-button")
+
+    file_dialog.add_button(
+        t("BTN_OPEN"),
+        Gtk.ResponseType.ACCEPT
+    ).add_css_class("file-dialog-button")
+
+    file_dialog.connect(
+        "response",
         on_restore_file_selected,
         (app_state, window)
     )
+    
+    file_dialog.present()

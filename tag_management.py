@@ -11,6 +11,7 @@ from notes import (
     get_tags,
 )
 
+from i18n import t
 from app_state import update_tags_controls
 from ui_components import show_confirmation_dialog
 
@@ -95,10 +96,12 @@ def on_delete_tag_clicked(
 ):
     show_confirmation_dialog(
         button.get_root(),
-        "Eliminar tag?",
-        f"A tag #{tag['name']} será removida de todas as notas associadas.",
-        "Cancelar",
-        "Eliminar",
+        t("CONFIRM_DELETE_TAG"),
+        t("CONFIRM_DELETE_TAG_DETAIL").format(
+            name=tag["name"]
+        ),
+        t("BTN_CANCEL"),
+        t("BTN_DELETE"),
         on_delete_tag_confirmation,
         (
             tag, tags_list, tag_box,
@@ -121,7 +124,7 @@ def on_manage_tags_clicked(button, app_state, parent_window):
         transient_for=parent_window,
         modal=True
     )
-    manage_tags_window.set_title("Gerir tags")
+    manage_tags_window.set_title(t("WINDOW_MANAGE_TAGS"))
     manage_tags_window.set_default_size(400, 300)
 
     manage_tags_box = Gtk.Box(
@@ -154,7 +157,7 @@ def on_manage_tags_clicked(button, app_state, parent_window):
         )
 
         delete_button = Gtk.Button(
-            label="Eliminar",
+            label=t("BTN_DELETE"),
             css_classes=["manage-tag-button"],
         )
 

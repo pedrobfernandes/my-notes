@@ -22,6 +22,7 @@ from notes import (
     remove_tag_from_note
 )
 
+from i18n import t
 from database import add_tag
 from tag_management import on_add_tag_clicked
 from app_state import refresh_app_state
@@ -43,25 +44,32 @@ def open_markdown_help(button):
 
 
 def on_note_mode_changed(
-    button, content_scrolled, preview_view, content_buffer
+    button, content_scrolled,
+    preview_view, content_buffer,
+    is_preview
 ):
     if button.get_active():
-        if button.get_label() == "Editar":
-           content_scrolled.set_visible(True)
-           preview_view.set_visible(False)
-
-        elif button.get_label() == "Pré-visualizar":
+        if is_preview:
             start_iter = content_buffer.get_start_iter()
             end_iter = content_buffer.get_end_iter()
-
+            
             content = content_buffer.get_text(
-                start_iter, end_iter, True
+                start_iter,
+                end_iter,
+                True
             )
-
+            
             update_note_content(preview_view, content)
-
+            
             content_scrolled.set_visible(False)
             preview_view.set_visible(True)
+        else:
+            content_scrolled.set_visible(True)
+            preview_view.set_visible(False)
+            
+        
+            
+        
 
 
 
@@ -112,11 +120,10 @@ def on_edit_window_close_request(
 
     show_confirmation_dialog(
         window,
-        "Descartar alterações?",
-        "Existem alterações que ainda não foram guardadas. "
-        "Pretende descartá-las?",
-        "Continuar a editar",
-        "Descartar alterações",
+        t("CONFIRM_DISCARD_CHANGES"),
+        t("CONFIRM_DISCARD_DETAIL"),
+        t("BTN_CONTINUE_EDITING"),
+        t("BTN_DISCARD_CHANGES"),
         on_edit_discard_confirmation,
         (window, close_state)
     )
@@ -177,8 +184,8 @@ def on_save_note_clicked(
     if not title:
         show_info_dialog(
             new_note_window,
-            "Título obrigatório",
-            "Tem que indicar um título para a nota."
+            t("ERROR_REQUIRED_TITLE"),
+            t("ERROR_TITLE_MESSAGE")
         )
 
         return
@@ -260,8 +267,8 @@ def on_save_edit_clicked(
     if not title:
         show_info_dialog(
         edit_note_window,
-        "Título obrigatório",
-        "Tem que indicar um título para a nota."
+        t("ERROR_REQUIRED_TITLE"),
+        t("ERROR_TITLE_MESSAGE")
     )
 
         return
@@ -320,7 +327,7 @@ def on_edit_note_clicked(
         note = get_note(note_id)
 
         if note is not None:
-            note_window = create_note_window("Editar nota", parent_window)
+            note_window = create_note_window(t("WINDOW_EDIT_NOTE"), parent_window)
 
             edit_note_window = note_window["window"]
             edit_note_box = note_window["box"]
@@ -368,7 +375,8 @@ def on_edit_note_clicked(
                 on_note_mode_changed,
                 content_scrolled,
                 preview_view,
-                content_buffer
+                content_buffer,
+                False
             )
 
             preview_button.connect(
@@ -376,7 +384,8 @@ def on_edit_note_clicked(
                 on_note_mode_changed,
                 content_scrolled,
                 preview_view,
-                content_buffer
+                content_buffer,
+                True
             )
             
             help_button.connect(
@@ -401,7 +410,7 @@ def on_edit_note_clicked(
 
             buttons = create_new_note_buttons(
                 edit_note_window,
-                "Guardar alterações"
+                t("BTN_SAVE_CHANGES")
             )
 
             buttons_box = buttons["buttons_box"]
@@ -449,13 +458,13 @@ def on_new_note_clicked(
     notes_controls = app_state["notes_controls"]
     tags_controls = app_state["tags_controls"]
     
-    note_window = create_note_window("Nova nota", parent_window)
+    note_window = create_note_window(t("WINDOW_NEW_NOTE"), parent_window)
 
     new_note_window = note_window["window"]
     new_note_box = note_window["box"]
 
     title_entry = Gtk.Entry(
-        placeholder_text="Título da nota...",
+        placeholder_text=t("NOTE_TITLE_PLACEHOLDER"),
         css_classes=["note-title-entry"]
     )
 
@@ -490,7 +499,8 @@ def on_new_note_clicked(
         on_note_mode_changed,
         content_scrolled,
         preview_view,
-        content_buffer
+        content_buffer,
+        False
     )
 
     preview_button.connect(
@@ -498,7 +508,8 @@ def on_new_note_clicked(
         on_note_mode_changed,
         content_scrolled,
         preview_view,
-        content_buffer
+        content_buffer,
+        True
     )
     
     help_button.connect(

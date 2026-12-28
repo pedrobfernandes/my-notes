@@ -142,3 +142,9 @@
     font-size: 1.05em;
     padding: 8px 14px;
 }
+
+
+.file-dialog-button {
+    margin-left: 4px;
+    margin-right: 4px;
+}

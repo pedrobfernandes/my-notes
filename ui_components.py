@@ -5,6 +5,8 @@ gi.require_version("WebKit", "6.0")
 
 from gi.repository import Gtk, Gdk, WebKit, Pango
 
+from i18n import t
+
 
 def on_key_pressed(controller, keyval, keycode, state, dialog):
         if keyval == Gdk.KEY_Escape:
@@ -22,7 +24,7 @@ def show_confirmation_dialog(
     dialog = Gtk.Window(
         modal=True,
         transient_for=parent,
-        title="Confirmação",
+        title=t("DIALOG_CONFIRMATION"),
         resizable=False,
         icon_name="my-notes"
     )
@@ -91,7 +93,7 @@ def show_info_dialog(parent, message, detail):
     dialog = Gtk.Window(
         modal=True,
         transient_for=parent,
-        title="Informação",
+        title=t("DIALOG_INFORMATION"),
         icon_name="my-notes",
         resizable=False
     )
@@ -116,7 +118,7 @@ def show_info_dialog(parent, message, detail):
         css_classes=["dialog-detail"]
     )
 
-    ok_button = Gtk.Button(label="OK", halign=Gtk.Align.END, css_classes=["dialog-button"])
+    ok_button = Gtk.Button(label=t("BTN_OK"), halign=Gtk.Align.END, css_classes=["dialog-button"])
 
     ok_button.connect(
         "clicked",
@@ -144,39 +146,39 @@ def create_header():
     )
 
     new_note_button = Gtk.Button(
-        label="Nova",
+        label=t("BTN_NEW"),
         css_classes=["header-button"]
     )
     manage_tags_button = Gtk.Button(
-        label="Gerir tags",
+        label=t("BTN_MANAGE_TAGS"),
         css_classes=["header-button"],
         sensitive=False
     )
     edit_note_button = Gtk.Button(
-        label="Editar",
+        label=t("BTN_EDIT"),
         css_classes=["header-button"],
         sensitive=False
     )
     delete_note_button = Gtk.Button(
-        label="Eliminar",
+        label=t("BTN_DELETE"),
         css_classes=["header-button"],
         sensitive=False
     )
     backup_button = Gtk.Button(
-        label="Backup",
+        label=t("BTN_BACKUP"),
         css_classes=["header-button"],
         sensitive=False
     )
     restore_button = Gtk.Button(
-        label="Restaurar",
+        label=t("BTN_RESTORE"),
         css_classes=["header-button"]
     )
     delete_all_button = Gtk.Button(
-        label="Eliminar tudo",
+        label=t("BTN_DELETE_ALL"),
         css_classes=["danger-button"]
     )
 
-    more_actions_button = Gtk.MenuButton(label="Mais ações")
+    more_actions_button = Gtk.MenuButton(label=t("BTN_MORE_ACTIONS"))
 
     actions_popover_box = Gtk.Box(
         orientation=Gtk.Orientation.VERTICAL,
@@ -215,7 +217,7 @@ def create_header():
     filter_popover.set_child(popover_box)
 
     filter_title_label = Gtk.Label(
-        label="Filtrar por tags",
+        label=t("FILTER_BY_TAGS"),
         xalign=0,
         css_classes=["filter-title"]
     )
@@ -235,7 +237,7 @@ def create_header():
     )
 
     filter_icon = Gtk.Image.new_from_icon_name("tag")
-    filter_label = Gtk.Label(label="Filtrar")
+    filter_label = Gtk.Label(label=t("BTN_FILTER"))
 
     filter_box.append(filter_icon)
     filter_box.append(filter_label)
@@ -248,7 +250,7 @@ def create_header():
     )
 
     search_entry = Gtk.SearchEntry(
-        placeholder_text="Pesquisar notas...",
+        placeholder_text=t("SEARCH_PLACEHOLDER"),
         width_chars=30, max_width_chars=100,
         halign=Gtk.Align.CENTER, hexpand=True,
         css_classes=["search-entry"],
@@ -256,7 +258,7 @@ def create_header():
     )
 
     search_help_label = Gtk.Label(
-        label="Pesquise pelo título",
+        label=t("SEARCH_HELP"),
         css_classes=["search-help"]
     )
 
@@ -298,7 +300,7 @@ def create_notes_panel():
     notes_frame.set_size_request(240, -1)
 
     notes_label = Gtk.Label(
-        label="Lista de notas",
+        label=t("NOTES_LIST_TITLE"),
         margin_bottom=12,
         xalign=0,
         css_classes=["section-title"]
@@ -325,7 +327,7 @@ def create_content_panel(on_copy_code, on_decide_policy):
     content_frame = Gtk.Frame(child=content_box, hexpand=True)
 
     note_title_label = Gtk.Label(
-        label="Título da nota",
+        label=t("NOTE_TITLE_PLACEHOLDER"),
         xalign=0,
         hexpand=True,
         ellipsize=Pango.EllipsizeMode.END,
@@ -334,7 +336,7 @@ def create_content_panel(on_copy_code, on_decide_policy):
 
     favorite_button = Gtk.ToggleButton(
         label="☆",
-        tooltip_text="Marcar como favorita",
+        tooltip_text=t("TOOLTIP_FAVORITE"),
         sensitive=False
     )
 
@@ -363,14 +365,14 @@ def create_content_panel(on_copy_code, on_decide_policy):
     )
 
     export_pdf_button = Gtk.Button(
-        label="Exportar PDF",
+        label=t("BTN_EXPORT_PDF"),
         css_classes=["header-button"],
         sensitive=False
     )
     
     theme_button = Gtk.ToggleButton(
         label="☀",
-        tooltip_text="Mudar para tema escuro",
+        tooltip_text=t("TOOLTIP_DARK_THEME"),
         css_classes=["header-button"]
     )
     
@@ -461,15 +463,19 @@ def create_note_content(on_copy_code, on_decide_policy):
     }
 
 
-def create_new_note_buttons(window, save_label="Guardar"):
+def create_new_note_buttons(window, save_label=None):
     buttons_box = Gtk.Box(
         orientation=Gtk.Orientation.HORIZONTAL,
         spacing=8, halign=Gtk.Align.END
     )
+    
+    if save_label is None:
+        save_label = t("BTN_SAVE")
+        
 
     save_button = Gtk.Button(label=save_label)
 
-    cancel_button = Gtk.Button(label="Cancelar")
+    cancel_button = Gtk.Button(label=t("BTN_CANCEL"))
     cancel_button.connect(
         "clicked",
         lambda button: window.close()
@@ -495,8 +501,15 @@ def create_note_tags(
         spacing=8, halign=Gtk.Align.START
     )
 
-    new_tag_entry = Gtk.Entry(placeholder_text="Nova tag...", css_classes=["tag-entry"])
-    add_tag_button = Gtk.Button(label="Adicionar tag", css_classes=["tag-button"])
+    new_tag_entry = Gtk.Entry(
+        placeholder_text=t("NEW_TAG_PLACEHOLDER"),
+        css_classes=["tag-entry"]
+    )
+    
+    add_tag_button = Gtk.Button(
+        label=t("BTN_ADD_TAG"),
+        css_classes=["tag-button"]
+    )
 
     new_tag_box = Gtk.Box(
         orientation=Gtk.Orientation.HORIZONTAL,
@@ -543,18 +556,18 @@ def create_note_mode_buttons():
     )
 
     edit_button = Gtk.ToggleButton(
-        label="Editar",
+        label=t("BTN_EDIT"),
         active=True,
         css_classes=["note-mode-button"]
     )
     preview_button = Gtk.ToggleButton(
-        label="Pré-visualizar",
+        label=t("BTN_PREVIEW"),
         group=edit_button,
         css_classes=["note-mode-button"]
     )
     
     help_button = Gtk.Button(
-        label="Ajuda Markdown",
+        label=t("BTN_MARKDOWN_HELP"),
         css_classes=["note-mode-button"]
     )
     

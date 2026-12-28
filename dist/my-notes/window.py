@@ -40,7 +40,7 @@ from ui_components import (
     create_notes_panel,
 )
 from settings import load_theme
-
+from i18n import t
 
 BASE_DIR = Path(__file__).resolve().parent
 CSS_PATH = BASE_DIR / "style.css"
@@ -263,11 +263,11 @@ def on_activate(app):
     
     if theme == "dark":
         theme_button.set_label("☾")
-        theme_button.set_tooltip_text("Mudar para tema claro")
+        theme_button.set_tooltip_text(t("TOOLTIP_LIGHT_THEME"))
         theme_button.set_active(True)
     else:
         theme_button.set_label("☀")
-        theme_button.set_tooltip_text("Mudar para tema escuro")
+        theme_button.set_tooltip_text(t("TOOLTIP_DARK_THEME"))
         theme_button.set_active(False)
         
 
