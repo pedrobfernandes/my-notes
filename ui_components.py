@@ -552,12 +552,19 @@ def create_note_mode_buttons():
         group=edit_button,
         css_classes=["note-mode-button"]
     )
-
+    
+    help_button = Gtk.Button(
+        label="Ajuda Markdown",
+        css_classes=["note-mode-button"]
+    )
+    
     mode_box.append(edit_button)
     mode_box.append(preview_button)
+    mode_box.append(help_button)
 
     return {
         "mode_box": mode_box,
         "edit_button": edit_button,
-        "preview_button": preview_button
+        "preview_button": preview_button,
+        "help_button": help_button
     }

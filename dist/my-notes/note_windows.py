@@ -1,6 +1,6 @@
 import gi
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, GLib
+from gi.repository import Gtk, GLib, Gio
 
 from ui_components import (
     create_note_window,
@@ -30,6 +30,16 @@ from markdown_view import (
     on_copy_code,
     on_decide_policy
 )
+
+
+def open_markdown_help(button):
+    url = (
+        "https://docs.github.com/en/get-started/"
+        "writing-on-github/getting-started-with-writing-and-formatting-on-github/"
+        "basic-writing-and-formatting-syntax"
+    )
+    
+    Gio.AppInfo.launch_default_for_uri(url, None)
 
 
 def on_note_mode_changed(
@@ -351,6 +361,7 @@ def on_edit_note_clicked(
 
             edit_button = mode_buttons["edit_button"]
             preview_button = mode_buttons["preview_button"]
+            help_button = mode_buttons["help_button"]
 
             edit_button.connect(
                 "toggled",
@@ -366,6 +377,11 @@ def on_edit_note_clicked(
                 content_scrolled,
                 preview_view,
                 content_buffer
+            )
+            
+            help_button.connect(
+                "clicked",
+                open_markdown_help
             )
 
             content_buffer.set_text(note["content"])
@@ -467,6 +483,7 @@ def on_new_note_clicked(
 
     edit_button = mode_buttons["edit_button"]
     preview_button = mode_buttons["preview_button"]
+    help_button = mode_buttons["help_button"]
 
     edit_button.connect(
         "toggled",
@@ -482,6 +499,11 @@ def on_new_note_clicked(
         content_scrolled,
         preview_view,
         content_buffer
+    )
+    
+    help_button.connect(
+        "clicked",
+        open_markdown_help
     )
 
     buttons = create_new_note_buttons(new_note_window)
