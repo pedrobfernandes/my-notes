@@ -434,7 +434,11 @@ def create_note_window(title, parent_window):
 
 
 def create_note_content(on_copy_code, on_decide_policy):
-    content_textview = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, css_classes=["note-editor"])
+    content_textview = Gtk.TextView(
+        wrap_mode=Gtk.WrapMode.WORD_CHAR,
+        css_classes=["note-editor"],
+        bottom_margin=100
+    )
     content_scrolled = Gtk.ScrolledWindow(child=content_textview, vexpand=True)
     content_buffer = content_textview.get_buffer()
 

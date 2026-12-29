@@ -67,13 +67,6 @@ def on_note_mode_changed(
             content_scrolled.set_visible(True)
             preview_view.set_visible(False)
             
-        
-            
-        
-
-
-
-
 
 def on_edit_discard_confirmation(response, close_data):
     edit_note_window, close_state = close_data
