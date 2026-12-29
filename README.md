@@ -28,6 +28,7 @@ The goal is to provide a simple, practical application that integrates naturally
 
 ![Dark theme](screenshots/img-02.png)
 
+
 ## Features
 
 - Create, edit and delete notes.
