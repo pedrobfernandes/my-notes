@@ -14,19 +14,19 @@ The goal is to provide a simple, practical application that integrates naturally
 
 ### Main window
 
-![Main window](screenshots/img-01.png)
+![Main window](screenshots/img-01-en.png)
 
 ### Editing a note
 
-![Editing a note](screenshots/img-04.png)
+![Editing a note](screenshots/img-04-en.png)
 
 ### Managing tags
 
-![Managing tags](screenshots/img-06.png)
+![Managing tags](screenshots/img-06-en.png)
 
 ### Dark theme
 
-![Dark theme](screenshots/img-02.png)
+![Dark theme](screenshots/img-02-en.png)
 
 
 ## Features
