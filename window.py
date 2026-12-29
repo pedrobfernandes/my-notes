@@ -223,7 +223,7 @@ def on_activate(app):
         title="My Notes",
         icon_name="my-notes"
     )
-    window.set_default_size(800, 600)
+    window.set_default_size(950, 650)
 
     header = create_header()
 
